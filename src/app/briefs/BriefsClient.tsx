@@ -136,7 +136,7 @@ export default function BriefsClient() {
               href="/research/crew-fatigue-survey-2026"
               className="font-mono text-xs uppercase tracking-[0.18em] text-inkFaint hover:text-gold transition-colors"
             >
-              Read what 93 crew told us &rarr;
+              Read what 100+ crew told us &rarr;
             </Link>
           </div>
 

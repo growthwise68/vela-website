@@ -4,17 +4,17 @@ import { FullBleed } from "@/components/FullBleed";
 import { StatCard, CopyAnchorButton, CitationBox, ResultTable, AutoOpenFromHash } from "@/components/ResearchBlocks";
 
 const URL = "https://velaforcrew.com/research/crew-fatigue-survey-2026";
-const N = 93;
+const N = 106;
 
 export const metadata: Metadata = {
-  title: "What 93 Cabin Crew Told Us About Fatigue: 2026 Survey Results",
+  title: "What 100+ Cabin Crew Told Us About Fatigue: 2026 Survey Results",
   description:
-    "97% of cabin crew in VÉLA's 2026 survey said their airline has never properly acknowledged their fatigue, and 85% have thought about leaving the job. Full results from 93 crew.",
+    "97% of cabin crew in VÉLA's 2026 survey said their airline has never properly acknowledged their fatigue, and 85% have thought about leaving the job. Full results from 100+ crew.",
   alternates: { canonical: URL },
   openGraph: {
-    title: "What 93 Cabin Crew Told Us About Fatigue — 2026 Survey",
+    title: "What 100+ Cabin Crew Told Us About Fatigue — 2026 Survey",
     description:
-      "Anonymous survey of 93 cabin crew on fatigue, recovery and rosters. Full results and methodology.",
+      "Anonymous survey of 100+ cabin crew on fatigue, recovery and rosters. Full results and methodology.",
     url: URL,
     type: "article",
   },
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "What 93 Cabin Crew Told Us About Fatigue: 2026 Survey Results",
+  headline: "What 100+ Cabin Crew Told Us About Fatigue: 2026 Survey Results",
   description:
-    "Results of an anonymous survey of 93 cabin crew on fatigue, recovery, rosters and the impact of the job on life outside work.",
+    "Results of an anonymous survey of 100+ cabin crew on fatigue, recovery, rosters and the impact of the job on life outside work.",
   url: URL,
   datePublished: "2026-10-03",
   author: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
@@ -51,12 +51,12 @@ const findings: Finding[] = [
     id: "airline-acknowledgment",
     heading: "Do airlines acknowledge cabin crew fatigue?",
     headline:
-      "97% of crew said their airline has never properly acknowledged their fatigue. 70% said it has never been acknowledged at all.",
+      "97% of crew said their airline has never properly acknowledged their fatigue. 71% said it has never been acknowledged at all.",
     question:
       "Has your airline ever actually sat down with you and acknowledged what the schedule does to your body?",
     options: [
-      { label: "Never", n: 65 },
-      { label: "Once or twice, kind of", n: 25 },
+      { label: "Never", n: 75 },
+      { label: "Once or twice, kind of", n: 28 },
       { label: "Yes, properly", n: 3 },
     ],
     highlight: ["Never", "Once or twice, kind of"],
@@ -66,13 +66,13 @@ const findings: Finding[] = [
     id: "leaving",
     heading: "How many cabin crew think about leaving because of fatigue?",
     headline:
-      "85% of crew (79 of 93) have thought about leaving the job. 43% (40 of 93) have either actively looked at other options or think about it more than they'd like to.",
+      "85% of crew (90 of 106) have thought about leaving the job. 43% (46 of 106) have either actively looked at other options or think about it more than they'd like to.",
     question: "Has the fatigue ever made you seriously think about leaving the job?",
     options: [
-      { label: "It crosses my mind occasionally", n: 39 },
-      { label: "Yes — I've actively looked at other options", n: 20 },
-      { label: "I think about it more than I'd like to", n: 20 },
-      { label: "No — I love the job despite it", n: 14 },
+      { label: "Yes — I've actively looked at other options", n: 23 },
+      { label: "I think about it more than I'd like to", n: 23 },
+      { label: "It crosses my mind occasionally", n: 44 },
+      { label: "No — I love the job despite it", n: 16 },
     ],
     highlight: [
       "It crosses my mind occasionally",
@@ -85,12 +85,12 @@ const findings: Finding[] = [
     id: "running-on-empty",
     heading: "How often are cabin crew running on empty?",
     headline:
-      "57% of crew said they're running on empty more often than not, including 17% who said it's almost every duty.",
+      "58% of crew said they're running on empty more often than not, including 17% who said it's almost every duty.",
     question: "How often do you show up to work already running on empty?",
     options: [
-      { label: "More often than not", n: 37 },
-      { label: "Sometimes", n: 35 },
-      { label: "Almost every duty", n: 16 },
+      { label: "Almost every duty", n: 18 },
+      { label: "More often than not", n: 43 },
+      { label: "Sometimes", n: 40 },
       { label: "Rarely", n: 5 },
     ],
     highlight: ["More often than not", "Almost every duty"],
@@ -100,15 +100,15 @@ const findings: Finding[] = [
     id: "recovery",
     heading: "How long does it take cabin crew to recover after a long-haul trip?",
     headline:
-      "42% of crew need three days or more to recover after a long-haul trip, and 13% said they're never fully back before the next one.",
+      "41% of crew need three days or more to recover after a long-haul trip, and 11% said they're never fully back before the next one.",
     question:
       "After a long or medium-haul flight, how long before you actually feel like yourself again?",
     options: [
-      { label: "A day or two", n: 51 },
-      { label: "Three or four days", n: 24 },
       { label: "I'm never fully back before the next trip", n: 12 },
+      { label: "Five days or more", n: 4 },
+      { label: "Three or four days", n: 27 },
+      { label: "A day or two", n: 60 },
       { label: "Less than a day", n: 3 },
-      { label: "Five days or more", n: 3 },
     ],
     highlight: ["Three or four days", "I'm never fully back before the next trip", "Five days or more"],
     bg: "parchment",
@@ -117,14 +117,14 @@ const findings: Finding[] = [
     id: "wrong-moment",
     heading: "Do cabin crew feel fatigue at the wrong moment?",
     headline:
-      "Only 2 of 93 crew said it never happens to them. 27% said it's just part of the job now.",
+      "Only 2 of 106 crew said it never happens to them. 29% said it's just part of the job now.",
     question:
       "You know that feeling when your body just wants to give up at exactly the wrong moment on a flight?",
     sub: "Boarding. Taxi. Takeoff. Landing. Those moments.",
     options: [
-      { label: "More than I'd like to admit", n: 34 },
-      { label: "Occasionally", n: 32 },
-      { label: "It's just part of the job now", n: 25 },
+      { label: "More than I'd like to admit", n: 36 },
+      { label: "It's just part of the job now", n: 31 },
+      { label: "Occasionally", n: 37 },
       { label: "Never happens to me", n: 2 },
     ],
     highlight: ["It's just part of the job now"],
@@ -133,14 +133,14 @@ const findings: Finding[] = [
   {
     id: "episodes",
     heading: "How often do cabin crew hit serious tiredness each month?",
-    headline: "Almost one in five crew (19%) said they've stopped counting.",
+    headline: "Almost one in five crew (18%) said they've stopped counting.",
     question:
       "In the past month — how many times did tiredness actually get the better of you? On a flight, a layover, days off?",
     options: [
-      { label: "A handful of times", n: 43 },
-      { label: "Once or twice", n: 29 },
-      { label: "I stopped counting", n: 18 },
-      { label: "Honestly, zero", n: 3 },
+      { label: "I stopped counting", n: 19 },
+      { label: "A handful of times", n: 53 },
+      { label: "Once or twice", n: 30 },
+      { label: "Honestly, zero", n: 4 },
     ],
     highlight: ["I stopped counting"],
     bg: "parchment",
@@ -153,10 +153,10 @@ const findings: Finding[] = [
     question:
       "At any given point in your roster — do you actually know what time zone your body thinks it's in?",
     options: [
-      { label: "Not really — I just know I'm tired", n: 40 },
-      { label: "Never even thought about it", n: 26 },
-      { label: "Roughly", n: 20 },
-      { label: "Yeah, I track it", n: 7 },
+      { label: "Never even thought about it", n: 28 },
+      { label: "Not really — I just know I'm tired", n: 47 },
+      { label: "Roughly", n: 23 },
+      { label: "Yeah, I track it", n: 8 },
     ],
     highlight: ["Not really — I just know I'm tired", "Never even thought about it"],
     bg: "cream",
@@ -165,14 +165,14 @@ const findings: Finding[] = [
     id: "roster-planning",
     heading: "Do cabin crew plan their rest around their roster?",
     headline:
-      "Only 6% of crew plan deliberately around their roster. 39% said they just show up and deal with it.",
+      "Only 7% of crew plan deliberately around their roster. 38% said they just show up and deal with it.",
     question:
       "When your roster drops, do you plan around it — sleep, recovery, all of it?",
     options: [
-      { label: "No — I just show up and deal with it", n: 36 },
-      { label: "I try, but I'm guessing most of the time", n: 26 },
-      { label: "Only when I know a trip's going to destroy me", n: 25 },
-      { label: "Yes, I'm pretty deliberate about it", n: 6 },
+      { label: "No — I just show up and deal with it", n: 40 },
+      { label: "I try, but I'm guessing most of the time", n: 32 },
+      { label: "Only when I know a trip's going to destroy me", n: 27 },
+      { label: "Yes, I'm pretty deliberate about it", n: 7 },
     ],
     highlight: ["No — I just show up and deal with it"],
     bg: "parchment",
@@ -181,17 +181,17 @@ const findings: Finding[] = [
     id: "tools",
     heading: "Why don't sleep and jet lag apps work for cabin crew?",
     headline:
-      "54% of crew said there's genuinely nothing out there built for crew, and 48% said existing tools are made for people with normal schedules.",
+      "55% of crew said there's genuinely nothing out there built for crew, and 48% said existing tools are made for people with normal schedules.",
     question:
       "What's your issue with the sleep and fatigue tools that already exist?",
     sub: "Pick everything that applies.",
     multi: true,
     options: [
-      { label: "There's genuinely nothing out there for crew", n: 50 },
-      { label: "They're made for people with normal schedules", n: 45 },
-      { label: "I don't use anything — I just push through", n: 42 },
-      { label: "Nothing ever connects to my actual roster", n: 30 },
-      { label: "They track stuff but never tell me what to actually do", n: 27 },
+      { label: "There's genuinely nothing out there for crew", n: 58 },
+      { label: "They're made for people with normal schedules", n: 51 },
+      { label: "I don't use anything — I just push through", n: 49 },
+      { label: "Nothing ever connects to my actual roster", n: 37 },
+      { label: "They track stuff but never tell me what to actually do", n: 29 },
     ],
     highlight: ["There's genuinely nothing out there for crew", "They're made for people with normal schedules"],
     bg: "cream",
@@ -207,28 +207,28 @@ const quotes = [
 ];
 
 const experience: Option[] = [
-  { label: "Under 1 year", n: 9 },
-  { label: "1–3 years", n: 42 },
-  { label: "4–7 years", n: 23 },
-  { label: "8–15 years", n: 16 },
-  { label: "16+ years", n: 3 },
+  { label: "Under 1 year", n: 11 },
+  { label: "1–3 years", n: 46 },
+  { label: "4–7 years", n: 27 },
+  { label: "8–15 years", n: 17 },
+  { label: "16+ years", n: 5 },
 ];
 
 const roles: Option[] = [
-  { label: "Economy", n: 49 },
-  { label: "Business", n: 27 },
-  { label: "Cabin Supervisor / Manager", n: 7 },
-  { label: "Purser", n: 6 },
-  { label: "First", n: 4 },
+  { label: "Economy", n: 54 },
+  { label: "Business", n: 32 },
+  { label: "Cabin Supervisor / Manager", n: 8 },
+  { label: "Purser", n: 7 },
+  { label: "First", n: 5 },
 ];
 
 const headlineStats: { value: string; label: string; href: string }[] = [
   { value: "97%", label: "say their airline has never properly acknowledged their fatigue", href: "#airline-acknowledgment" },
   { value: "85%", label: "have thought about leaving the job", href: "#leaving" },
-  { value: "42%", label: "need three or more days to recover after a long-haul trip", href: "#recovery" },
-  { value: "13%", label: "are never fully recovered before their next trip", href: "#recovery" },
-  { value: "57%", label: "are running on empty more often than not", href: "#running-on-empty" },
-  { value: "54%", label: "say there's nothing built for crew", href: "#tools" },
+  { value: "41%", label: "need three or more days to recover after a long-haul trip", href: "#recovery" },
+  { value: "11%", label: "are never fully recovered before their next trip", href: "#recovery" },
+  { value: "58%", label: "are running on empty more often than not", href: "#running-on-empty" },
+  { value: "55%", label: "say there's nothing built for crew", href: "#tools" },
 ];
 
 const featuredOrder = ["airline-acknowledgment", "leaving", "recovery", "running-on-empty", "tools"];
@@ -254,7 +254,7 @@ export default function CrewSurvey2026() {
                 VÉLA Research · Crew Survey 2026
               </p>
               <h1 className="font-display text-5xl md:text-6xl font-light text-ink mb-6 leading-tight border-b-2 border-gold pb-4">
-                What 93 cabin crew told us about fatigue
+                What 100+ cabin crew told us about fatigue
               </h1>
             </div>
             <div className="text-center lg:text-right">
@@ -272,12 +272,12 @@ export default function CrewSurvey2026() {
               Key findings
             </p>
             <p className="font-sans text-base leading-relaxed text-inkMid">
-              In an anonymous survey of 93 cabin crew run by VÉLA between 19 June and 30 July
+              In an anonymous survey of 100+ cabin crew run by VÉLA between 19 June and 30 November
               2026, 97% said their airline has never properly acknowledged their fatigue, 85%
-              have thought about leaving the job, and 57% said they&apos;re running on empty more
-              often than not. 42% need three days or more to recover after a long-haul trip, and
-              13% are never fully recovered before their next one. Only 8% actively track their
-              body clock, and 54% said there&apos;s nothing out there built for crew.
+              have thought about leaving the job, and 58% said they&apos;re running on empty more
+              often than not. 41% need three days or more to recover after a long-haul trip, and
+              11% are never fully recovered before their next one. Only 8% actively track their
+              body clock, and 55% said there&apos;s nothing out there built for crew.
             </p>
           </div>
         </div>
@@ -368,7 +368,7 @@ export default function CrewSurvey2026() {
             Who took part
           </h2>
           <p className="font-sans text-sm text-inkMid leading-relaxed mb-4">
-            93 cabin crew answered the survey. Most had between one and seven years of flying
+            100+ cabin crew answered the survey. Most had between one and seven years of flying
             experience.
           </p>
           <div className="grid gap-8 md:grid-cols-2">
@@ -387,8 +387,8 @@ export default function CrewSurvey2026() {
           <div className="not-prose rounded-[14px] border border-warmLine border-l-4 border-l-gold bg-cream/70 px-6 py-5">
             <ul className="space-y-3">
               {[
-                ["Who", "93 cabin crew."],
-                ["When", "19 June – 30 July 2026."],
+                ["Who", "100+ cabin crew."],
+                ["When", "19 June – 30 November 2026."],
                 [
                   "How",
                   "A 15-question online survey, shared through VÉLA's Instagram, the Crew2Crew community and the VÉLA website.",
@@ -419,10 +419,10 @@ export default function CrewSurvey2026() {
           </h2>
           <p className="font-sans text-base text-inkMid leading-relaxed mb-4">
             You&apos;re welcome to quote or cite these findings. Please credit
-            &ldquo;VÉLA Crew Survey 2026 (n=93)&rdquo; and link to this page.
+            &ldquo;VÉLA Crew Survey 2026 (n=106)&rdquo; and link to this page.
           </p>
           <div className="mb-10">
-            <CitationBox text={`VÉLA Crew Survey 2026 (n=93). ${URL}`} />
+            <CitationBox text={`VÉLA Crew Survey 2026 (n=106). ${URL}`} />
           </div>
 
           <h2 className="font-display text-2xl md:text-3xl font-light text-ink mb-4 leading-snug">
