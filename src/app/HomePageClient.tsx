@@ -279,8 +279,8 @@ export default function HomePageClient() {
           <p className="font-sans text-xl md:text-2xl text-inkMid mb-10 leading-relaxed max-w-[640px]">
             It&rsquo;s not random. It&rsquo;s not just &ldquo;jet lag.&rdquo; And it&rsquo;s not something you have to keep
             figuring out alone. VÉLA combines your actual roster with published circadian science
-            — and translates it into something you can actually use.
-            No jargon. No guesswork. Just your body clock, made readable.
+            — and translates it into something you can actually do. A plan for today for YOU.
+            No jargon. No guesswork. Just your body clock and your roster, made readable.
           </p>
 
           <div className="mb-6 max-w-2xl mx-auto gold-swiper">
@@ -372,7 +372,7 @@ export default function HomePageClient() {
               </h2>
               <p className="font-sans text-xl text-inkMid leading-relaxed max-w-[640px]">
                 Most crew go into every trip reacting. VÉLA puts you a step ahead. Add your duties and
-                VÉLA gives you a clear picture of what your body clock will need — and when. Simple,
+                VÉLA gives you a clear picture of what your mind and body will need — and when. Simple,
                 specific, and built around your actual schedule. Not generic advice. Yours.
               </p>
             </div>
@@ -416,11 +416,11 @@ export default function HomePageClient() {
           <div className="relative bg-cream rounded-2xl p-8 md:p-12 mb-8 border border-warmLine max-w-3xl">
             <span
               aria-hidden="true"
-              className="absolute top-4 left-6 font-display text-gold text-7xl md:text-8xl leading-none select-none"
+              className="block font-display text-gold text-7xl md:text-8xl leading-[0.65] select-none mb-3 md:mb-4"
             >
               &ldquo;
             </span>
-            <div className="relative pt-10 md:pt-8 pl-2 border-l-2 border-gold">
+            <div className="relative pl-2 border-l-2 border-gold">
               <p className="font-display text-2xl md:text-3xl text-ink mb-6 leading-relaxed pl-6">
                 Early in my flying career, I was struggling to adjust to the job. Not the service. Not
                 the passengers. The schedule. What it was doing to my body, my sleep, my life outside the
@@ -462,7 +462,7 @@ export default function HomePageClient() {
                 href="/research/crew-fatigue-survey-2026"
                 className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors"
               >
-                Read what 93 crew told us →
+                Read what 100+ crew told us →
               </Link>
             </p>
           </div>
