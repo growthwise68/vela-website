@@ -9,10 +9,7 @@ import {
   friendlyAuthErrorMessage,
   isEmailAlreadyInUseError,
   isFirebaseWebAuthConfigured,
-  isLikelyInAppBrowser,
-  signInWithApple,
   signInWithEmail,
-  signInWithGoogle,
   signOutFirebase,
   subscribeFirebaseUser,
   type PayFirebaseUser,
@@ -30,16 +27,11 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
 
   const [user, setUser] = useState<PayFirebaseUser | null>(null);
   const [authReady, setAuthReady] = useState(!firebaseEnabled);
-  const [inAppBrowser, setInAppBrowser] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(true);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setInAppBrowser(isLikelyInAppBrowser(navigator.userAgent));
-  }, []);
 
   useEffect(() => {
     if (!firebaseEnabled) {
@@ -125,42 +117,11 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
         {requiresSignIn ? (
           <div className="space-y-5" data-testid="pay-auth-gate">
             <p className="font-sans text-sm text-inkMid leading-relaxed">
-              Sign in with the account you use (or will use) in the VÉLA app so Core attaches
-              automatically as soon as you pay.
+              Create or sign in to your VÉLA account with your email and password — you&apos;ll use
+              this same email and password in the app so Core is ready as soon as you pay.
             </p>
 
-            {inAppBrowser ? (
-              <p
-                className="rounded-xl border border-gold/50 bg-cream px-4 py-3 font-sans text-xs text-inkMid leading-relaxed"
-                data-testid="pay-inapp-browser-notice"
-              >
-                Opened inside an in-app browser? Use Email below, or open this page in Safari or
-                Chrome for Google Sign-In.
-              </p>
-            ) : null}
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                disabled={authBusy || !authReady}
-                onClick={() => void handleProviderSignIn(signInWithApple)}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-ink bg-night px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-cream hover:bg-nightMid transition-colors disabled:opacity-50"
-                data-testid="pay-signin-apple"
-              >
-                Continue with Apple
-              </button>
-              <button
-                type="button"
-                disabled={authBusy || !authReady}
-                onClick={() => void handleProviderSignIn(signInWithGoogle)}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-warmLine bg-cream px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-ink hover:border-gold transition-colors disabled:opacity-50"
-                data-testid="pay-signin-google"
-              >
-                Continue with Google
-              </button>
-            </div>
-
-            <form onSubmit={handleEmailSubmit} className="space-y-3 pt-2 border-t border-warmLine/70">
+            <form onSubmit={handleEmailSubmit} className="space-y-3">
               <div className="grid sm:grid-cols-2 gap-3">
                 <input
                   type="email"
