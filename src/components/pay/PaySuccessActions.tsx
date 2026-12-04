@@ -219,8 +219,11 @@ export function PaySuccessActions() {
           Open Véla
         </a>
         <p className="mt-4 font-sans text-sm text-cream/75 leading-relaxed max-w-md mx-auto">
-          Sign in on your phone. Core attaches to the account you confirm — it does
-          not have to be the checkout email, and there is no code to paste.
+          {isIdentifiedBuyer && !redeemDecision.valid
+            ? signedInEmail
+              ? `Open VÉLA on your phone and sign in with ${signedInEmail} — Core is already attached to your account.`
+              : "Open VÉLA on your phone and sign in with the account you used at checkout — Core is already attached."
+            : "Sign in on your phone. Core attaches to the account you confirm — it does not have to be the checkout email, and there is no code to paste."}
         </p>
       </div>
 
@@ -253,7 +256,11 @@ export function PaySuccessActions() {
           ) : null}
         </div>
         <p className="mt-4 font-sans text-sm text-inkMid leading-relaxed">
-          {INSTALL_EMAIL_SENTENCE}
+          {isIdentifiedBuyer && !redeemDecision.valid
+            ? signedInEmail
+              ? `Install the app, then sign in with ${signedInEmail} — Core will already be active. (If anything looks missing, check your confirmation email from RevenueCat.)`
+              : "Install the app, then sign in with the same account you used at checkout — Core will already be active. (If anything looks missing, check your confirmation email from RevenueCat.)"
+            : INSTALL_EMAIL_SENTENCE}
         </p>
       </div>
     </div>

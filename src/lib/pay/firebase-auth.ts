@@ -106,3 +106,54 @@ export async function signOutFirebase(): Promise<void> {
   if (!auth) return;
   await signOut(auth);
 }
+
+const IN_APP_BROWSER_RE =
+  /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Line\/|Snapchat|LinkedInApp|Twitter/i;
+
+export function isLikelyInAppBrowser(userAgent: string): boolean {
+  return IN_APP_BROWSER_RE.test(userAgent);
+}
+
+export function getFirebaseErrorCode(err: unknown): string | null {
+  if (typeof err === "object" && err !== null && "code" in err) {
+    const code = (err as { code?: unknown }).code;
+    return typeof code === "string" ? code : null;
+  }
+  return null;
+}
+
+export function isEmailAlreadyInUseError(err: unknown): boolean {
+  return getFirebaseErrorCode(err) === "auth/email-already-in-use";
+}
+
+const FIREBASE_AUTH_ERROR_MESSAGES: Record<string, string> = {
+  "auth/email-already-in-use":
+    "This email already has a VÉLA account — enter your password to sign in.",
+  "auth/invalid-credential":
+    "Incorrect email or password. Try again or switch between Sign in and Create account.",
+  "auth/wrong-password":
+    "Incorrect email or password. Try again or switch between Sign in and Create account.",
+  "auth/user-not-found":
+    "Incorrect email or password. Try again or switch between Sign in and Create account.",
+  "auth/invalid-email": "Please enter a valid email address.",
+  "auth/weak-password": "Password must be at least 6 characters.",
+  "auth/popup-closed-by-user":
+    "Sign-in window was closed before completing. Please try again.",
+  "auth/popup-blocked":
+    "Your browser blocked the sign-in popup. Allow popups or use Email below.",
+  "auth/unauthorized-domain":
+    "Web sign-in is not authorized for this domain yet. Please contact support.",
+  "auth/operation-not-allowed":
+    "This sign-in method is not enabled yet. Please use Email below.",
+};
+
+export function friendlyAuthErrorMessage(err: unknown): string {
+  const code = getFirebaseErrorCode(err);
+  if (code && code in FIREBASE_AUTH_ERROR_MESSAGES) {
+    return FIREBASE_AUTH_ERROR_MESSAGES[code];
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return "Could not sign in. Please try again.";
+}

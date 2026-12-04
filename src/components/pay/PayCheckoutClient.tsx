@@ -6,7 +6,10 @@ import { pickAttributionFromSearchParams } from "@/lib/pay/attribution";
 import { buildRevenueCatCheckoutUrl } from "@/lib/pay/checkout-url";
 import {
   createAccountWithEmail,
+  friendlyAuthErrorMessage,
+  isEmailAlreadyInUseError,
   isFirebaseWebAuthConfigured,
+  isLikelyInAppBrowser,
   signInWithApple,
   signInWithEmail,
   signInWithGoogle,
@@ -27,11 +30,16 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
 
   const [user, setUser] = useState<PayFirebaseUser | null>(null);
   const [authReady, setAuthReady] = useState(!firebaseEnabled);
+  const [inAppBrowser, setInAppBrowser] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setInAppBrowser(isLikelyInAppBrowser(navigator.userAgent));
+  }, []);
 
   useEffect(() => {
     if (!firebaseEnabled) {
@@ -83,9 +91,10 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
     try {
       await action();
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Could not sign in. Please try again."
-      );
+      if (isSignUp && isEmailAlreadyInUseError(err)) {
+        setIsSignUp(false);
+      }
+      setAuthError(friendlyAuthErrorMessage(err));
     } finally {
       setAuthBusy(false);
     }
@@ -119,6 +128,16 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
               Sign in with the account you use (or will use) in the VÉLA app so Core attaches
               automatically as soon as you pay.
             </p>
+
+            {inAppBrowser ? (
+              <p
+                className="rounded-xl border border-gold/50 bg-cream px-4 py-3 font-sans text-xs text-inkMid leading-relaxed"
+                data-testid="pay-inapp-browser-notice"
+              >
+                Opened inside an in-app browser? Use Email below, or open this page in Safari or
+                Chrome for Google Sign-In.
+              </p>
+            ) : null}
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
@@ -189,6 +208,11 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
                 {authError}
               </p>
             ) : null}
+
+            <p className="font-sans text-xs text-inkFaint leading-relaxed">
+              Already subscribed through the App Store or Google Play? Open VÉLA instead — you
+              don&apos;t need to subscribe again here.
+            </p>
           </div>
         ) : (
           <div>
@@ -220,6 +244,10 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
             >
               Continue to secure checkout
             </a>
+            <p className="mt-4 font-sans text-xs text-inkFaint leading-relaxed">
+              Already subscribed through the App Store or Google Play? Open VÉLA instead — you
+              don&apos;t need to subscribe again here.
+            </p>
           </div>
         )}
       </div>
