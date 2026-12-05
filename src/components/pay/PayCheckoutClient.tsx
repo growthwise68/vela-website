@@ -14,14 +14,12 @@ import {
   subscribeFirebaseUser,
   type PayFirebaseUser,
 } from "@/lib/pay/firebase-auth";
-import { buildPayPageUrl } from "@/lib/pay/pay-page-url";
-import { ReferralSharePanel } from "@/components/pay/ReferralSharePanel";
 
 type PayCheckoutClientProps = {
-  siteOrigin: string;
+  siteOrigin?: string;
 };
 
-export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
+export function PayCheckoutClient({}: PayCheckoutClientProps = {}) {
   const searchParams = useSearchParams();
   const firebaseEnabled = isFirebaseWebAuthConfigured();
 
@@ -29,7 +27,7 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
   const [authReady, setAuthReady] = useState(!firebaseEnabled);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -58,11 +56,6 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
       email: user.email,
     });
   }, [attribution, baseCheckoutUrl, user]);
-
-  const sharePayUrl = useMemo(
-    () => buildPayPageUrl(siteOrigin, attribution),
-    [siteOrigin, attribution]
-  );
 
   if (!baseCheckoutUrl) {
     return (
@@ -112,10 +105,16 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
 
         {requiresSignIn ? (
           <div className="space-y-5" data-testid="pay-auth-gate">
-            <p className="font-sans text-sm text-inkMid leading-relaxed">
-              Sign in with the account you use (or will use) in the VÉLA app so Core attaches
-              automatically as soon as you pay.
-            </p>
+            <div className="space-y-2">
+              <h2 className="font-display text-2xl font-light text-ink">
+                {isSignUp ? "Create your VÉLA account" : "Sign in to your VÉLA account"}
+              </h2>
+              <p className="font-sans text-sm text-inkMid leading-relaxed">
+                {isSignUp
+                  ? "Create the account you will use in the VÉLA app so Core attaches automatically as soon as you pay."
+                  : "Sign in with the account you use in the VÉLA app so Core attaches automatically as soon as you pay."}
+              </p>
+            </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
@@ -157,27 +156,30 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
                   className="w-full rounded-xl border border-warmLine bg-cream px-3.5 py-2.5 font-sans text-sm text-ink placeholder:text-inkFaint focus:border-gold focus:outline-none"
                 />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-3">
                 <button
                   type="submit"
                   disabled={authBusy || !authReady}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gold px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-ink hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                  className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center rounded-xl bg-gold px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-ink hover:bg-yellow-600 transition-colors disabled:opacity-50"
                   data-testid="pay-signin-email"
                 >
                   {isSignUp ? "Create account with email" : "Sign in with email"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp((prev) => !prev);
-                    setAuthError(null);
-                  }}
-                  className="font-sans text-xs text-inkMid underline underline-offset-2 hover:text-ink"
-                >
-                  {isSignUp
-                    ? "Already have a VÉLA account? Sign in"
-                    : "New to VÉLA? Create an account"}
-                </button>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSignUp((prev) => !prev);
+                      setAuthError(null);
+                    }}
+                    className="font-sans text-xs text-inkFaint underline underline-offset-2 hover:text-inkMid transition-colors"
+                    data-testid="pay-auth-mode-toggle"
+                  >
+                    {isSignUp
+                      ? "Already have an account? Sign in"
+                      : "New to VÉLA? Create an account"}
+                  </button>
+                </div>
               </div>
             </form>
 
@@ -220,8 +222,6 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
           </div>
         )}
       </div>
-
-      <ReferralSharePanel payPageUrl={sharePayUrl} />
     </div>
   );
 }

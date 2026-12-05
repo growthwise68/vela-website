@@ -57,9 +57,16 @@ mock.module("@/lib/pay/checkout-url", {
   },
 });
 
-mock.module("@/components/pay/ReferralSharePanel", {
+let mockFirebaseEnabled = false;
+mock.module("@/lib/pay/firebase-auth", {
   namedExports: {
-    ReferralSharePanel: () => null,
+    isFirebaseWebAuthConfigured: () => mockFirebaseEnabled,
+    subscribeFirebaseUser: () => () => {},
+    createAccountWithEmail: async () => null,
+    signInWithEmail: async () => null,
+    signInWithApple: async () => null,
+    signInWithGoogle: async () => null,
+    signOutFirebase: async () => {},
   },
 });
 
@@ -468,6 +475,27 @@ describe("sendPaySuccessRedeemUrlFault (W5)", () => {
     });
     container.remove();
   });
+
+  it("defaults the auth gate to Create account / Sign up and omits the referral share panel", async () => {
+    mockWebPurchaseUrl = "https://pay.rev.cat/sandbox/example/wpl";
+    mockFirebaseEnabled = true;
+    try {
+      const { PayCheckoutClient } = await import(
+        `./PayCheckoutClient.tsx?default-signup=${Date.now()}`
+      );
+      const html = renderToStaticMarkup(
+        <PayCheckoutClient siteOrigin="https://velaforcrew.com" />
+      );
+      assert.match(html, /data-testid="pay-auth-gate"/);
+      assert.match(html, /Create your VÉLA account/);
+      assert.match(html, /Create account with email/);
+      assert.match(html, /autoComplete="new-password"/);
+      assert.match(html, /Already have an account\? Sign in/);
+      assert.doesNotMatch(html, /ReferralSharePanel|Share VÉLA/);
+    } finally {
+      mockFirebaseEnabled = false;
+    }
+  });
 });
 
 describe("PayCheckoutClient markup", () => {
@@ -537,5 +565,26 @@ describe("PayCheckoutClient markup", () => {
       root.unmount();
     });
     container.remove();
+  });
+
+  it("defaults the auth gate to Create account / Sign up and omits the referral share panel", async () => {
+    mockWebPurchaseUrl = "https://pay.rev.cat/sandbox/example/wpl";
+    mockFirebaseEnabled = true;
+    try {
+      const { PayCheckoutClient } = await import(
+        `./PayCheckoutClient.tsx?default-signup=${Date.now()}`
+      );
+      const html = renderToStaticMarkup(
+        <PayCheckoutClient siteOrigin="https://velaforcrew.com" />
+      );
+      assert.match(html, /data-testid="pay-auth-gate"/);
+      assert.match(html, /Create your VÉLA account/);
+      assert.match(html, /Create account with email/);
+      assert.match(html, /autoComplete="new-password"/);
+      assert.match(html, /Already have an account\? Sign in/);
+      assert.doesNotMatch(html, /ReferralSharePanel|Share VÉLA/);
+    } finally {
+      mockFirebaseEnabled = false;
+    }
   });
 });
