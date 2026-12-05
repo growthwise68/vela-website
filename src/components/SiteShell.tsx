@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { captureAttributionFromLocation } from "@/lib/pay/attribution";
 
 const mainNav = [
   { href: "/how-vela-works", label: "How it works" },
@@ -80,6 +81,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    captureAttributionFromLocation();
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;

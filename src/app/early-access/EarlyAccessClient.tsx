@@ -2,10 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  attributionToWaitlistColumns,
-  pickAttributionFromSearchParams,
-} from "@/lib/pay/attribution";
+import { attributionToWaitlistColumns } from "@/lib/pay/attribution";
+import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
 import Link from "next/link";
 import { pricingCopy } from "@/lib/pricing";
 import { FullBleed } from "@/components/FullBleed";
@@ -19,9 +17,10 @@ import {
 export default function EarlyAccessClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const attribution = usePersistedAttribution(searchParams);
   const visitAttribution = useMemo(
-    () => attributionToWaitlistColumns(pickAttributionFromSearchParams(searchParams)),
-    [searchParams]
+    () => attributionToWaitlistColumns(attribution),
+    [attribution]
   );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -212,9 +211,9 @@ export default function EarlyAccessClient() {
             What is VÉLA?
           </h2>
           <p className="font-sans text-base text-inkMid leading-relaxed mt-3">
-            VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans
-            your sleep, light and caffeine across every duty, layover and day off, so you stop starting
-            every trip already exhausted.
+            VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and your
+            body clock before planning your sleep, light and caffeine across every duty, layover and
+            day off, so you stop starting every trip already exhausted.
           </p>
         </div>
       </FullBleed>
@@ -276,7 +275,7 @@ export default function EarlyAccessClient() {
               How VÉLA works &rarr;
             </Link>
             <Link href="/research/crew-fatigue-survey-2026" className="text-gold underline underline-offset-2 hover:opacity-80 transition-opacity">
-              Read what 93 crew told us &rarr;
+              Read what 100+ crew told us &rarr;
             </Link>
             <Link href="/pricing" className="text-gold underline underline-offset-2 hover:opacity-80 transition-opacity">
               See pricing &rarr;

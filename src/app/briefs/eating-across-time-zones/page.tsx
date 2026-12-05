@@ -9,7 +9,7 @@ const sources = [
   "Chrononutrition and Gut Health: Exploring the Relationship Between Meal Timing and the Gut Microbiome. PubMed, 2025.",
   "Circadian rhythms, gut microbiota, and diet: possible implications for health. Nutrition, Metabolism & Cardiovascular Diseases, 2023.",
   "Meal timing is a critical factor for maintenance of gut homeostasis around the clock. bioRxiv, 2025.",
-  "VÉLA crew survey, n=93, 2026.",
+  "VÉLA crew survey, n=106, 2026.",
   "Health Implications of Shift Work in Airline Pilots and Cabin Crew: A Narrative Review and Pilot Study Findings. MDPI Nutrients, 2025.",
   "Circadian rhythm and the gut microbiome: a synchrony to the metabolic response to diet. The Egyptian Journal of Internal Medicine, 2026.",
   "Unraveling the Impact of Travel on Circadian Rhythm and Crafting Optimal Management Approaches: A Systematic Review. Cureus / PMC, 2026.",
@@ -78,7 +78,7 @@ const stages: BriefStage[] = [
           other gut symptoms.<Cite n={[2, 3]} />
         </p>
         <p>
-          We asked 93 crew about their body clock. 71% said they&apos;ve never really thought
+          We asked 100+ crew about their body clock. 71% said they&apos;ve never really thought
           about it, or don&apos;t track it at all.<Cite n={[4]} /> The gut clock is usually the
           last thing on that list, even though it&apos;s often the first thing to complain.
         </p>
@@ -276,7 +276,7 @@ export default function Brief002() {
           <>
             <h2 id="sources">Sources</h2>
             <p>
-              This brief draws on peer-reviewed research and VÉLA&apos;s own crew survey (n=93,
+              This brief draws on peer-reviewed research and VÉLA&apos;s own crew survey (n=106,
               2026).
             </p>
             <ol className="not-prose mt-3 divide-y divide-warmLine">

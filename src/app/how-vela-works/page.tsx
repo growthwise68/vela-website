@@ -74,8 +74,8 @@ const jsonLd = {
 };
 
 const lightCard = (
-  <div className="not-prose rounded-xl border border-warmLine bg-cream overflow-hidden my-6 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-warmLine">
-    <div className="p-5">
+  <div className="not-prose rounded-xl border border-warmLine bg-cream overflow-hidden my-6 grid grid-cols-2 grid-rows-[auto_1fr] divide-x divide-warmLine">
+    <div className="p-4 sm:p-5 grid grid-rows-subgrid row-span-2">
       <p className="font-mono text-xs uppercase tracking-[0.15em] text-gold mb-2">
         Shift earlier &mdash; usually flying east
       </p>
@@ -83,7 +83,7 @@ const lightCard = (
         Get bright light after you wake, and avoid bright light before you sleep.
       </p>
     </div>
-    <div className="p-5">
+    <div className="p-4 sm:p-5 grid grid-rows-subgrid row-span-2">
       <p className="font-mono text-xs uppercase tracking-[0.15em] text-gold mb-2">
         Shift later &mdash; usually flying west
       </p>
@@ -138,7 +138,7 @@ const questions: { id: string; q: string; answer: React.ReactNode }[] = [
             you&apos;re fully alert.
           </li>
         </ul>
-        <p>
+        <p className="mt-4">
           VÉLA applies these principles with its own planning approach, designed around crew
           rosters.
         </p>
@@ -188,7 +188,7 @@ const questions: { id: string; q: string; answer: React.ReactNode }[] = [
           <li>How quickly you know you tend to adjust</li>
           <li>How sensitive you are to caffeine</li>
         </ul>
-        <p>Your plan becomes more personal as you tell VÉLA how your trips actually went.</p>
+        <p className="mt-4">Your plan becomes more personal as you tell VÉLA how your trips actually went.</p>
       </>
     ),
   },
@@ -445,7 +445,7 @@ export default function HowVelaWorks() {
             href="/research/crew-fatigue-survey-2026"
             className="font-mono text-xs uppercase tracking-[0.12em] text-cream/80 underline underline-offset-2 hover:text-gold transition-colors"
           >
-            Read what 93 crew told us →
+            Read what 100+ crew told us →
           </Link>
         </div>
       </FullBleed>

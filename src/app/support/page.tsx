@@ -15,9 +15,10 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     q: "What is VÉLA?",
     a: (
       <>
-        VÉLA is a lifestyle and wellness companion for people who travel across time zones. It
-        turns your roster into clear, personalised body-clock insights and planning estimates so
-        you can plan rest and light around your schedule. VÉLA is informational only — it is{" "}
+        VÉLA is a lifestyle and wellness companion for airline cabin crew. It
+        turns your roster into a clear, personalized plan for rest, light, meal and caffeine timing,
+        with personalized body-clock insights and guidance to help you recover quickly for life and
+        work. VÉLA is informational only — it is{" "}
         <strong>not a medical device</strong> and does not provide medical, health, or clinical
         advice.
       </>
@@ -27,9 +28,11 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     q: "How do I create an account or sign in?",
     a: (
       <>
-        VÉLA uses email and password sign-in. Open the app, choose <em>Sign up</em>, and enter your
-        email and a password. If you already have an account, use <em>Sign in</em>. Forgotten your
-        password? Use the reset option on the sign-in screen, or email us and we&rsquo;ll help.
+        If you sign up online today you get a 2 week free trial. You will be guided through the
+        short onboarding process, including downloading the app, after which you will be able to
+        start flying with VÉLA. If you already have the app downloaded and an account, use{" "}
+        <em>Sign in</em>. Forgotten your password? Use the reset option on the sign-in screen, or
+        email us and we&rsquo;ll help.
       </>
     ),
   },
@@ -37,9 +40,11 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     q: "How do I get my roster into VÉLA?",
     a: (
       <>
-        You build your roster inside the app using the interactive roster builder — add your duties,
-        layovers, and flights and VÉLA generates your planning estimates from them. Your schedule
-        stays in your private account; it is not shared with your employer or airline.
+        You use the interactive smart roster builder in the app, which can access every upcoming
+        flight rotation in the world. First timers take under 60 seconds to get their first roster
+        loaded, and VÉLA generates your personalized plan from it. VÉLA learns from your history,
+        so it gets faster the more you use it. Your schedule stays in your private account; it is
+        not shared with anyone, including your employer or airline.
       </>
     ),
   },
@@ -78,12 +83,20 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     q: "How do billing and subscriptions work?",
     a: (
       <>
-        VÉLA is free to start. Paid plans can be bought through the App Store, Google Play, or
-        directly on this site. Subscriptions bought through a store are managed in your
-        device&rsquo;s subscription settings. Subscriptions bought directly on this site are sold by
-        Vela4Crew Inc. and paid through Stripe &mdash; use the manage-subscription link in your
-        emailed purchase receipt, or email us and we will cancel it for you. Prices are in USD and
-        are shown at checkout; the amount shown at checkout is the total you pay.
+        <span className="block mb-3">
+          VÉLA is free to try for 2 weeks to ensure that you think it brings real value to your
+          life. You need a credit card to access the free trial, and after the trial period comes to
+          an end your card will be debited by the amount of your chosen subscription. You can access
+          the subscriptions and trials through the App Store, Google Play, or directly on this site.
+          Subscriptions bought through the App Store or Google Play are managed in your
+          device&rsquo;s subscription settings, and you need to contact them if you wish to cancel.
+        </span>
+        <span className="block">
+          Subscriptions bought directly on this site are sold by Vela4Crew Inc. and paid through
+          Stripe. You can cancel at any time &mdash; use the manage-subscription link in your emailed
+          purchase receipt, or email us and we will cancel it for you. Prices are in USD and are
+          shown at checkout; the amount shown at checkout is the total you pay.
+        </span>
       </>
     ),
   },

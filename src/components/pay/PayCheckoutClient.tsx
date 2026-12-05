@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { pickAttributionFromSearchParams } from "@/lib/pay/attribution";
+import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
 import { buildRevenueCatCheckoutUrl } from "@/lib/pay/checkout-url";
 import {
   createAccountWithEmail,
@@ -45,10 +45,7 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
     });
   }, [firebaseEnabled]);
 
-  const attribution = useMemo(
-    () => pickAttributionFromSearchParams(searchParams),
-    [searchParams]
-  );
+  const attribution = usePersistedAttribution(searchParams);
 
   const baseCheckoutUrl = useMemo(
     () => buildRevenueCatCheckoutUrl(attribution),

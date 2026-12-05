@@ -100,12 +100,12 @@ export function CitationBox({ text }: { text: string }) {
   );
 }
 
-function Bar({ n, pct }: { n: number; pct: number }) {
+function Bar({ pct }: { pct: number }) {
   return (
     <div className="relative h-7 rounded bg-ink/[0.04] overflow-hidden">
       <div className="absolute inset-y-0 left-0 rounded bg-gold" style={{ width: `${pct}%` }} />
       <span className="absolute inset-y-0 right-2 flex items-center font-mono text-sm text-ink">
-        {n} · {pct}%
+        {pct}%
       </span>
     </div>
   );
@@ -152,7 +152,7 @@ export function ResultTable({
                   {o.label}
                 </td>
                 <td className="block md:table-cell md:w-3/5 md:py-3 md:align-middle pb-2">
-                  <Bar n={o.n} pct={pct} />
+                  <Bar pct={pct} />
                 </td>
               </tr>
             );

@@ -71,7 +71,7 @@ export function HeroRings() {
   const pt = (angle: number, r: number) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as const;
   const [arcX1, arcY1] = pt(localAngle, arcR);
   const [arcX2, arcY2] = pt(bodyAngle, arcR);
-  const [gapLabelX, gapLabelY] = pt(midAngle, arcR + 20);
+  const [gapLabelX, gapLabelY] = pt(midAngle, 95);
 
   return (
     <RevealOnView className="mx-auto w-[260px] sm:w-[340px]">
@@ -110,11 +110,20 @@ export function HeroRings() {
             d={`M ${cx} ${cy} L ${arcX1.toFixed(1)} ${arcY1.toFixed(1)} A ${arcR} ${arcR} 0 0 1 ${arcX2.toFixed(1)} ${arcY2.toFixed(1)} Z`}
             className="fill-gold/15"
           />
+          <rect
+            x={gapLabelX - 27}
+            y={gapLabelY - 8.5}
+            width={54}
+            height={17}
+            rx={8.5}
+            className="fill-gold"
+          />
           <text
             x={gapLabelX}
             y={gapLabelY}
             textAnchor="middle"
-            className="fill-gold font-mono text-[11px] italic lowercase tracking-[0.04em]"
+            dominantBaseline="central"
+            className="fill-ink font-mono text-[10.5px] font-medium lowercase tracking-[0.04em]"
           >
             the gap
           </text>
@@ -143,7 +152,7 @@ export function HeroRings() {
           </span>
         </div>
         <figcaption className="mt-3 text-center font-sans text-base text-inkMid leading-relaxed">
-          After a few sectors, your body clock and the clock on the wall disagree. VÉLA tracks the gap.
+          As crew, your body clock seldom agrees with the clock on the wall. VÉLA tracks the gap and helps you align it according to YOUR goals.
         </figcaption>
       </figure>
     </RevealOnView>
