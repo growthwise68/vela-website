@@ -5,6 +5,7 @@ import {
   GoogleAuthProvider,
   OAuthProvider,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -107,6 +108,12 @@ export async function signOutFirebase(): Promise<void> {
   await signOut(auth);
 }
 
+export async function sendPasswordReset(email: string): Promise<void> {
+  const auth = getFirebaseAuthInstance();
+  if (!auth) throw new Error("Firebase Auth is not configured.");
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
 const IN_APP_BROWSER_RE =
   /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Line\/|Snapchat|LinkedInApp|Twitter/i;
 
@@ -145,6 +152,8 @@ const FIREBASE_AUTH_ERROR_MESSAGES: Record<string, string> = {
     "Web sign-in is not authorized for this domain yet. Please contact support.",
   "auth/operation-not-allowed":
     "This sign-in method is not enabled yet. Please use Email below.",
+  "auth/too-many-requests":
+    "Too many attempts. Please wait a minute and try again.",
 };
 
 export function friendlyAuthErrorMessage(err: unknown): string {

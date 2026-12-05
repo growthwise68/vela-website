@@ -519,14 +519,26 @@ describe("PaySuccessActions identified buyer & auth helpers", () => {
 
     const html = container.innerHTML;
     assert.match(html, /Payment received/);
-    assert.match(html, /You’re in/);
-    assert.match(html, /sign in with the account you used at checkout/);
+    assert.match(html, /You['’]re in/);
+    assert.match(html, /sign in with the email and password you just created/);
     assert.equal(fetchCalls.length, 0);
 
     await act(async () => {
       root.unmount();
     });
     container.remove();
+  });
+
+  it("renders App Store download CTA prominently for identified buyer when IOS_APP_STORE_URL is set", async () => {
+    mockIosStoreUrl = "https://apps.apple.com/app/id6790456841";
+    mockSearchParams = new URLSearchParams({ app_user_id: "user_abc123" });
+    const { PaySuccessActions } = await import(
+      `./PaySuccessActions.tsx?identified-ios=${Date.now()}`
+    );
+    const html = renderToStaticMarkup(<PaySuccessActions />);
+    assert.match(html, /data-testid="ios-download-cta"/);
+    assert.match(html, /https:\/\/apps\.apple\.com\/app\/id6790456841/);
+    assert.match(html, /data-testid="open-vela-cta"/);
   });
 
   it("treats anonymous $RCAnonymousID without redeem_url as missing activation link", async () => {

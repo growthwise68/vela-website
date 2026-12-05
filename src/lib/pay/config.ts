@@ -9,7 +9,8 @@ export const RC_WEB_PURCHASE_URL =
   process.env.NEXT_PUBLIC_RC_WEB_PURCHASE_URL?.trim() || "";
 
 export const IOS_APP_STORE_URL =
-  process.env.NEXT_PUBLIC_IOS_APP_STORE_URL?.trim() || "";
+  process.env.NEXT_PUBLIC_IOS_APP_STORE_URL?.trim() ||
+  "https://apps.apple.com/app/id6790456841";
 
 export const ANDROID_PLAY_STORE_URL =
   process.env.NEXT_PUBLIC_ANDROID_PLAY_STORE_URL?.trim() || "";
