@@ -2,10 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  attributionToWaitlistColumns,
-  pickAttributionFromSearchParams,
-} from "@/lib/pay/attribution";
+import { attributionToWaitlistColumns } from "@/lib/pay/attribution";
+import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
 import Link from "next/link";
 import { pricingCopy } from "@/lib/pricing";
 import { FullBleed } from "@/components/FullBleed";
@@ -19,9 +17,10 @@ import {
 export default function EarlyAccessClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const attribution = usePersistedAttribution(searchParams);
   const visitAttribution = useMemo(
-    () => attributionToWaitlistColumns(pickAttributionFromSearchParams(searchParams)),
-    [searchParams]
+    () => attributionToWaitlistColumns(attribution),
+    [attribution]
   );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

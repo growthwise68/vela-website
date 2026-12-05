@@ -39,7 +39,21 @@ mock.module("@/lib/pay/config", {
 let mockWebPurchaseUrl = "";
 mock.module("@/lib/pay/checkout-url", {
   namedExports: {
-    buildRevenueCatCheckoutUrl: () => mockWebPurchaseUrl,
+    buildRevenueCatCheckoutUrl: (
+      attribution: Record<string, string | undefined> = {}
+    ) => {
+      if (!mockWebPurchaseUrl) return "";
+      const url = new URL(mockWebPurchaseUrl);
+      if (attribution.utm_source) url.searchParams.set("utm_source", attribution.utm_source);
+      if (attribution.utm_medium) url.searchParams.set("utm_medium", attribution.utm_medium);
+      if (attribution.utm_campaign) url.searchParams.set("utm_campaign", attribution.utm_campaign);
+      if (attribution.utm_content) {
+        url.searchParams.set("utm_content", attribution.utm_content);
+      } else if (attribution.ref) {
+        url.searchParams.set("utm_content", attribution.ref);
+      }
+      return url.toString();
+    },
   },
 });
 
@@ -481,5 +495,47 @@ describe("PayCheckoutClient markup", () => {
     );
     assert.match(html, /data-testid="pay-checkout-cta"/);
     assert.doesNotMatch(html, /Not available yet/);
+  });
+
+  it("forwards sessionStorage UTM and ref params onto checkout CTA when /pay has no query params", async () => {
+    mockWebPurchaseUrl = "https://pay.rev.cat/sandbox/example/wpl";
+    mockSearchParams = new URLSearchParams();
+    setupBrowserDom("https://velaforcrew.com/pay");
+
+    const { captureAttributionFromLocation } = await import(
+      "@/lib/pay/attribution"
+    );
+    captureAttributionFromLocation(
+      "?utm_source=referral&utm_medium=share&utm_campaign=crew_invite&ref=crew42"
+    );
+
+    const { PayCheckoutClient } = await import(
+      `./PayCheckoutClient.tsx?stored-utm=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<PayCheckoutClient siteOrigin="https://velaforcrew.com" />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const cta = container.querySelector('[data-testid="pay-checkout-cta"]');
+    assert.ok(cta);
+    const href = cta.getAttribute("href") ?? "";
+    const parsed = new URL(href);
+    assert.equal(parsed.searchParams.get("utm_source"), "referral");
+    assert.equal(parsed.searchParams.get("utm_medium"), "share");
+    assert.equal(parsed.searchParams.get("utm_campaign"), "crew_invite");
+    assert.equal(parsed.searchParams.get("utm_content"), "crew42");
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
   });
 });

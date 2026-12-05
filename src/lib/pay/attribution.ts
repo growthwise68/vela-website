@@ -61,3 +61,56 @@ export function pickAttributionFromJsonBody(
   }
   return pickAttributionFromSearchParams(record);
 }
+
+export const ATTRIBUTION_STORAGE_KEY = "vela_attribution_v1";
+
+export function hasAttribution(attribution: PayAttribution): boolean {
+  return ATTRIBUTION_PARAM_KEYS.some((key) => Boolean(attribution[key]?.trim()));
+}
+
+export function readStoredAttribution(): PayAttribution {
+  if (typeof window === "undefined") {
+    return {};
+  }
+  try {
+    const raw = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    return pickAttributionFromJsonBody(parsed as Record<string, unknown>);
+  } catch {
+    return {};
+  }
+}
+
+export function writeStoredAttribution(attribution: PayAttribution): void {
+  if (typeof window === "undefined" || !hasAttribution(attribution)) {
+    return;
+  }
+  try {
+    const clean = pickAttributionFromSearchParams(
+      attribution as Record<string, string | string[] | undefined>
+    );
+    if (!hasAttribution(clean)) return;
+    window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(clean));
+  } catch {
+    // Ignore storage errors (e.g., private browsing / disabled sessionStorage).
+  }
+}
+
+/**
+ * Captures allow-listed UTM and referral parameters from the current page URL
+ * into sessionStorage so they survive client navigation to /pay or /early-access.
+ */
+export function captureAttributionFromLocation(
+  search: string = typeof window !== "undefined" ? window.location.search : ""
+): PayAttribution {
+  const attribution = pickAttributionFromSearchParams(new URLSearchParams(search));
+  if (hasAttribution(attribution)) {
+    writeStoredAttribution(attribution);
+    return attribution;
+  }
+  return readStoredAttribution();
+}
