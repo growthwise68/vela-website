@@ -539,3 +539,123 @@ describe("PayCheckoutClient markup", () => {
     container.remove();
   });
 });
+
+describe("PaySuccessActions identified buyer & auth helpers", () => {
+  beforeEach(() => {
+    mockIosStoreUrl = "";
+    mockAndroidStoreUrl = "";
+    delete process.env.NEXT_PUBLIC_VELA_FAIL_OPEN_SUPABASE_ANON_KEY;
+  });
+
+  it("treats identified app_user_id without redeem_url as confirmed activation and does not POST", async () => {
+    process.env.NEXT_PUBLIC_VELA_FAIL_OPEN_SUPABASE_ANON_KEY = "fake-anon-key";
+    const fetchCalls: unknown[] = [];
+    globalThis.fetch = (async (...args: unknown[]) => {
+      fetchCalls.push(args);
+      return new Response(null, { status: 201 });
+    }) as typeof fetch;
+
+    setupBrowserDom("https://preview.example/pay/success?app_user_id=user_abc123");
+    mockSearchParams = new URLSearchParams({ app_user_id: "user_abc123" });
+
+    const { PaySuccessActions } = await import(
+      `./PaySuccessActions.tsx?identified=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<PaySuccessActions />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const html = container.innerHTML;
+    assert.match(html, /Payment received/);
+    assert.match(html, /You['’]re in/);
+    assert.match(html, /sign in with the email and password you just created/);
+    assert.equal(fetchCalls.length, 0);
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it("renders App Store download CTA prominently for identified buyer when IOS_APP_STORE_URL is set", async () => {
+    mockIosStoreUrl = "https://apps.apple.com/app/id6790456841";
+    mockSearchParams = new URLSearchParams({ app_user_id: "user_abc123" });
+    const { PaySuccessActions } = await import(
+      `./PaySuccessActions.tsx?identified-ios=${Date.now()}`
+    );
+    const html = renderToStaticMarkup(<PaySuccessActions />);
+    assert.match(html, /data-testid="ios-download-cta"/);
+    assert.match(html, /https:\/\/apps\.apple\.com\/app\/id6790456841/);
+    assert.match(html, /data-testid="open-vela-cta"/);
+  });
+
+  it("treats anonymous $RCAnonymousID without redeem_url as missing activation link", async () => {
+    mockSearchParams = new URLSearchParams({
+      app_user_id: "$RCAnonymousID:abc123",
+    });
+    const { PaySuccessActions } = await import(
+      `./PaySuccessActions.tsx?anon=${Date.now()}`
+    );
+    const html = renderToStaticMarkup(<PaySuccessActions />);
+    assert.match(html, /Activation link missing/);
+    assert.match(html, /Finish activating VÉLA Core/);
+  });
+
+  it("detects social/messaging in-app browsers vs standard browsers", async () => {
+    const { isLikelyInAppBrowser } = await import(
+      `@/lib/pay/firebase-auth?ua=${Date.now()}`
+    );
+    assert.equal(
+      isLikelyInAppBrowser(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Instagram 302.0"
+      ),
+      true
+    );
+    assert.equal(
+      isLikelyInAppBrowser("Mozilla/5.0 FBAN/FBIOS;FBAV/440.0.0"),
+      true
+    );
+    assert.equal(
+      isLikelyInAppBrowser("Mozilla/5.0 BytedanceWebview/d8a21c6 TikTok"),
+      true
+    );
+    assert.equal(
+      isLikelyInAppBrowser(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"
+      ),
+      false
+    );
+  });
+
+  it("maps Firebase auth error codes to friendly messages", async () => {
+    const { friendlyAuthErrorMessage, isEmailAlreadyInUseError } = await import(
+      `@/lib/pay/firebase-auth?err=${Date.now()}`
+    );
+    const emailInUse = Object.assign(new Error("Firebase: email in use"), {
+      code: "auth/email-already-in-use",
+    });
+    assert.equal(isEmailAlreadyInUseError(emailInUse), true);
+    assert.match(
+      friendlyAuthErrorMessage(emailInUse),
+      /already has a VÉLA account/
+    );
+
+    assert.match(
+      friendlyAuthErrorMessage({ code: "auth/popup-blocked" }),
+      /blocked the sign-in popup/
+    );
+    assert.match(
+      friendlyAuthErrorMessage({ code: "auth/operation-not-allowed" }),
+      /not enabled yet/
+    );
+    assert.equal(isEmailAlreadyInUseError({ code: "auth/popup-blocked" }), false);
+  });
+});

@@ -6,22 +6,21 @@ import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
 import { buildRevenueCatCheckoutUrl } from "@/lib/pay/checkout-url";
 import {
   createAccountWithEmail,
+  friendlyAuthErrorMessage,
+  isEmailAlreadyInUseError,
   isFirebaseWebAuthConfigured,
-  signInWithApple,
+  sendPasswordReset,
   signInWithEmail,
-  signInWithGoogle,
   signOutFirebase,
   subscribeFirebaseUser,
   type PayFirebaseUser,
 } from "@/lib/pay/firebase-auth";
-import { buildPayPageUrl } from "@/lib/pay/pay-page-url";
-import { ReferralSharePanel } from "@/components/pay/ReferralSharePanel";
 
 type PayCheckoutClientProps = {
-  siteOrigin: string;
+  siteOrigin?: string;
 };
 
-export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
+export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClientProps) {
   const searchParams = useSearchParams();
   const firebaseEnabled = isFirebaseWebAuthConfigured();
 
@@ -29,9 +28,12 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
   const [authReady, setAuthReady] = useState(!firebaseEnabled);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true);
   const [authBusy, setAuthBusy] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!firebaseEnabled) {
@@ -59,11 +61,6 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
     });
   }, [attribution, baseCheckoutUrl, user]);
 
-  const sharePayUrl = useMemo(
-    () => buildPayPageUrl(siteOrigin, attribution),
-    [siteOrigin, attribution]
-  );
-
   if (!baseCheckoutUrl) {
     return (
       <p className="font-sans text-sm text-inkMid" data-testid="pay-not-available">
@@ -72,73 +69,76 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
     );
   }
 
-  async function handleProviderSignIn(
-    action: () => Promise<PayFirebaseUser | null>
-  ) {
+  async function handleEmailSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setResetNotice(null);
+    if (!email.trim() || !password) {
+      setAuthError("Enter your email and password.");
+      return;
+    }
     setAuthError(null);
     setAuthBusy(true);
     try {
-      await action();
+      const signedInUser = isSignUp
+        ? await createAccountWithEmail(email, password)
+        : await signInWithEmail(email, password);
+      if (signedInUser) {
+        const targetUrl = buildRevenueCatCheckoutUrl(attribution, undefined, {
+          appUserId: signedInUser.uid,
+          email: signedInUser.email,
+        });
+        if (targetUrl) {
+          setRedirecting(true);
+          window.location.assign(targetUrl);
+        }
+      }
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Could not sign in. Please try again."
-      );
+      if (isSignUp && isEmailAlreadyInUseError(err)) {
+        setIsSignUp(false);
+      }
+      setAuthError(friendlyAuthErrorMessage(err));
     } finally {
       setAuthBusy(false);
     }
   }
 
-  async function handleEmailSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!email.trim() || !password) {
-      setAuthError("Enter your email and password.");
+  async function handleForgotPassword() {
+    setResetNotice(null);
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setAuthError("Enter your email address first, then tap Forgot password.");
       return;
     }
-    await handleProviderSignIn(() =>
-      isSignUp
-        ? createAccountWithEmail(email, password)
-        : signInWithEmail(email, password)
-    );
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      await sendPasswordReset(trimmed);
+      setResetNotice(`Password reset email sent to ${trimmed}. Check your inbox.`);
+    } catch (err) {
+      setAuthError(friendlyAuthErrorMessage(err));
+    } finally {
+      setAuthBusy(false);
+    }
   }
 
   const requiresSignIn = firebaseEnabled && (!authReady || !user);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <div className="rounded-[18px] border border-warmLine bg-parchment/50 p-6 md:p-8">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-inkFaint mb-2">
-          Web checkout
+          {requiresSignIn ? "Step 1 · Your VÉLA login" : "Step 2 · Secure checkout"}
         </p>
 
         {requiresSignIn ? (
           <div className="space-y-5" data-testid="pay-auth-gate">
             <p className="font-sans text-sm text-inkMid leading-relaxed">
-              Sign in with the account you use (or will use) in the VÉLA app so Core attaches
-              automatically as soon as you pay.
+              {isSignUp
+                ? "Create your VÉLA email and password — you'll use these same details to sign in on the app."
+                : "Sign in with your VÉLA email and password to continue to checkout."}
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                disabled={authBusy || !authReady}
-                onClick={() => void handleProviderSignIn(signInWithApple)}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-ink bg-night px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-cream hover:bg-nightMid transition-colors disabled:opacity-50"
-                data-testid="pay-signin-apple"
-              >
-                Continue with Apple
-              </button>
-              <button
-                type="button"
-                disabled={authBusy || !authReady}
-                onClick={() => void handleProviderSignIn(signInWithGoogle)}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-warmLine bg-cream px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-ink hover:border-gold transition-colors disabled:opacity-50"
-                data-testid="pay-signin-google"
-              >
-                Continue with Google
-              </button>
-            </div>
-
-            <form onSubmit={handleEmailSubmit} className="space-y-3 pt-2 border-t border-warmLine/70">
+            <form onSubmit={handleEmailSubmit} className="space-y-3">
               <div className="grid sm:grid-cols-2 gap-3">
                 <input
                   type="email"
@@ -148,36 +148,66 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-xl border border-warmLine bg-cream px-3.5 py-2.5 font-sans text-sm text-ink placeholder:text-inkFaint focus:border-gold focus:outline-none"
                 />
-                <input
-                  type="password"
-                  autoComplete={isSignUp ? "new-password" : "current-password"}
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-warmLine bg-cream px-3.5 py-2.5 font-sans text-sm text-ink placeholder:text-inkFaint focus:border-gold focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={isSignUp ? "new-password" : "current-password"}
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-xl border border-warmLine bg-cream pl-3.5 pr-16 py-2.5 font-sans text-sm text-ink placeholder:text-inkFaint focus:border-gold focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    data-testid="pay-toggle-password"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-inkMid hover:text-ink"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3">
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button
                   type="submit"
-                  disabled={authBusy || !authReady}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gold px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.04em] text-ink hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                  disabled={authBusy || redirecting || !authReady}
+                  className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center rounded-xl bg-gold px-7 py-3 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-ink hover:bg-yellow-600 transition-colors disabled:opacity-50"
                   data-testid="pay-signin-email"
                 >
-                  {isSignUp ? "Create account with email" : "Sign in with email"}
+                  {redirecting
+                    ? "Opening checkout…"
+                    : isSignUp
+                      ? "Continue to checkout"
+                      : "Sign in & continue to checkout"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp((prev) => !prev);
-                    setAuthError(null);
-                  }}
-                  className="font-sans text-xs text-inkMid underline underline-offset-2 hover:text-ink"
-                >
-                  {isSignUp
-                    ? "Already have a VÉLA account? Sign in"
-                    : "New to VÉLA? Create an account"}
-                </button>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSignUp((prev) => !prev);
+                      setAuthError(null);
+                      setResetNotice(null);
+                    }}
+                    className="font-sans text-xs text-inkMid underline underline-offset-2 hover:text-ink"
+                  >
+                    {isSignUp
+                      ? "Already have a VÉLA account? Sign in"
+                      : "New to VÉLA? Create an account"}
+                  </button>
+                  {!isSignUp ? (
+                    <button
+                      type="button"
+                      disabled={authBusy}
+                      onClick={() => void handleForgotPassword()}
+                      className="font-sans text-xs text-inkMid underline underline-offset-2 hover:text-ink disabled:opacity-50"
+                    >
+                      Forgot password?
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </form>
 
@@ -186,6 +216,16 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
                 {authError}
               </p>
             ) : null}
+            {resetNotice ? (
+              <p className="font-sans text-xs text-inkMid" role="status">
+                {resetNotice}
+              </p>
+            ) : null}
+
+            <p className="font-sans text-xs text-inkFaint leading-relaxed">
+              Already subscribed through the App Store or Google Play? Open VÉLA instead — you
+              don&apos;t need to subscribe again here.
+            </p>
           </div>
         ) : (
           <div>
@@ -207,21 +247,24 @@ export function PayCheckoutClient({ siteOrigin }: PayCheckoutClientProps) {
               </div>
             ) : null}
             <p className="font-sans text-sm text-inkMid leading-relaxed mb-6">
-              Pay with Stripe via RevenueCat. After payment, open VÉLA on your phone and sign in —
-              Core should be ready.
+              {redirecting
+                ? "Taking you to secure checkout…"
+                : "Pay securely via Stripe. After your two-week free trial starts, open VÉLA and sign in — Core is ready."}
             </p>
             <a
               href={checkoutUrl}
               className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center rounded-xl px-8 py-3 font-mono text-sm font-semibold uppercase tracking-[0.03em] transition-colors bg-gold text-ink hover:bg-yellow-600"
               data-testid="pay-checkout-cta"
             >
-              Continue to secure checkout
+              {redirecting ? "Opening checkout…" : "Continue to secure checkout"}
             </a>
+            <p className="mt-4 font-sans text-xs text-inkFaint leading-relaxed">
+              Already subscribed through the App Store or Google Play? Open VÉLA instead — you
+              don&apos;t need to subscribe again here.
+            </p>
           </div>
         )}
       </div>
-
-      <ReferralSharePanel payPageUrl={sharePayUrl} />
     </div>
   );
 }

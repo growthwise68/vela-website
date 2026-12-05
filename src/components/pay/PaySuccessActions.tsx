@@ -184,6 +184,81 @@ export function PaySuccessActions() {
 
   const signedInEmail = firebaseUser?.email?.trim() || null;
 
+  if (isIdentifiedBuyer && !redeemDecision.valid) {
+    return (
+      <div className="space-y-8" data-testid="pay-success-actions">
+        <div className="text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-4">
+            Phase one · Payment received
+          </p>
+          <h1
+            className="font-display text-4xl md:text-5xl font-light text-ink mb-4 leading-tight"
+            data-testid="pay-success-heading"
+          >
+            You&apos;re in
+          </h1>
+          <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
+            {signedInEmail
+              ? `Welcome to VÉLA Core. Download VÉLA below and sign in with ${signedInEmail} — your two-week free trial is already active.`
+              : "Welcome to VÉLA Core. Download VÉLA below and sign in with the email and password you just created — your two-week free trial is already active."}
+          </p>
+        </div>
+
+        <div className="rounded-[18px] border-2 border-gold bg-night p-6 md:p-8 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-cream/60 mb-4">
+            Step 1 · Get VÉLA
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3">
+            {IOS_APP_STORE_URL ? (
+              <a
+                href={IOS_APP_STORE_URL}
+                className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gold px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-ink hover:bg-yellow-600 transition-colors"
+                rel="noreferrer"
+                target="_blank"
+                data-testid="ios-download-cta"
+              >
+                Download on the App Store
+              </a>
+            ) : null}
+            {ANDROID_PLAY_STORE_URL ? (
+              <a
+                href={ANDROID_PLAY_STORE_URL}
+                className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gold px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-ink hover:bg-yellow-600 transition-colors"
+                rel="noreferrer"
+                target="_blank"
+                data-testid="android-download-cta"
+              >
+                Get it on Google Play
+              </a>
+            ) : null}
+          </div>
+          <p className="mt-4 font-sans text-sm text-cream/80 leading-relaxed max-w-md mx-auto">
+            {signedInEmail
+              ? `Sign in with ${signedInEmail} and your password — Core is already unlocked.`
+              : "Sign in with the email and password you just created — Core is already unlocked."}
+          </p>
+        </div>
+
+        <div className="rounded-[14px] border border-warmLine bg-parchment/50 p-6 md:p-8 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-inkFaint mb-3">
+            Already have VÉLA installed?
+          </p>
+          <a
+            href={openAppHref}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-gold px-8 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.05em] text-ink hover:bg-gold transition-colors"
+            data-testid="open-vela-cta"
+          >
+            Open Véla
+          </a>
+          <p className="mt-3 font-sans text-sm text-inkMid leading-relaxed">
+            Open the app and sign in with the same email and password — Core is already attached
+            to your account.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8" data-testid="pay-success-actions">
       <div className="text-center">
@@ -199,11 +274,7 @@ export function PaySuccessActions() {
         <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
           {redeemDecision.valid
             ? "Thanks for supporting VÉLA. Tap Open Véla below to attach Core to your account."
-            : isIdentifiedBuyer
-              ? signedInEmail
-                ? `Thanks for supporting VÉLA. Open or download the app and sign in with ${signedInEmail} — Core is already attached.`
-                : "Thanks for supporting VÉLA. Open or download the app and sign in with the account you used at checkout — Core is already attached."
-              : "We could not find an activation link in this page URL. If you just completed checkout, open the confirmation email from RevenueCat and tap its activation link."}
+            : "We could not find an activation link in this page URL. If you just completed checkout, open the confirmation email from RevenueCat and tap its activation link."}
         </p>
       </div>
 
@@ -219,8 +290,8 @@ export function PaySuccessActions() {
           Open Véla
         </a>
         <p className="mt-4 font-sans text-sm text-cream/75 leading-relaxed max-w-md mx-auto">
-          Sign in on your phone. Core attaches to the account you confirm — it does
-          not have to be the checkout email, and there is no code to paste.
+          Sign in on your phone. Core attaches to the account you confirm — it does not have to be
+          the checkout email, and there is no code to paste.
         </p>
       </div>
 

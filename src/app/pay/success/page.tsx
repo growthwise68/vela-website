@@ -31,10 +31,14 @@ export default function PaySuccessPage() {
             <PaySuccessActions />
           </Suspense>
           <p className="mt-10 text-center font-sans text-sm text-inkMid">
-            Wrong page?{" "}
-            <Link href="/pay" className="text-gold underline underline-offset-2">
-              Return to checkout
-            </Link>
+            Questions or feedback? Reply to your invite email or write to{" "}
+            <a
+              href="mailto:founder@velaforcrew.com"
+              className="text-gold underline underline-offset-2"
+            >
+              founder@velaforcrew.com
+            </a>
+            .
           </p>
         </div>
       </FullBleed>

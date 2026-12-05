@@ -77,6 +77,7 @@ function FooterColumn({
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isPayFlow = pathname === "/pay" || Boolean(pathname?.startsWith("/pay/"));
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -119,54 +120,62 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 md:px-8 py-3 md:py-4">
           <Logo className="h-10" />
 
-          {/* Desktop nav — links and button grouped together on the right,
-              so the only open gap is between the logo and this group */}
-          <div className="hidden md:flex items-center">
-            <nav className="flex items-center gap-8 font-mono text-[13px] uppercase tracking-[0.18em] text-inkMid">
-              {mainNav.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative h-10 inline-flex items-center transition-colors hover:text-gold after:absolute after:-bottom-1 after:left-0 after:right-0 after:h-[2px] after:transition-colors ${
-                      active ? "text-ink after:bg-gold" : "text-inkMid after:bg-transparent"
-                    }`}
-                  >
-                    <span className="leading-none translate-y-[1px]">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+          {isPayFlow ? (
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">
+              Phase one
+            </span>
+          ) : (
+            <>
+              {/* Desktop nav — links and button grouped together on the right,
+                  so the only open gap is between the logo and this group */}
+              <div className="hidden md:flex items-center">
+                <nav className="flex items-center gap-8 font-mono text-[13px] uppercase tracking-[0.18em] text-inkMid">
+                  {mainNav.map((item) => {
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`relative h-10 inline-flex items-center transition-colors hover:text-gold after:absolute after:-bottom-1 after:left-0 after:right-0 after:h-[2px] after:transition-colors ${
+                          active ? "text-ink after:bg-gold" : "text-inkMid after:bg-transparent"
+                        }`}
+                      >
+                        <span className="leading-none translate-y-[1px]">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
 
-            <Link
-              href="/early-access"
-              className="ml-10 h-10 inline-flex items-center justify-center px-5 bg-gold text-ink font-mono font-semibold uppercase tracking-[0.18em] text-[13px] rounded-lg hover:bg-yellow-600 transition-colors"
-            >
-              <span className="leading-none">EARLY ACCESS</span>
-            </Link>
-          </div>
+                <Link
+                  href="/early-access"
+                  className="ml-10 h-10 inline-flex items-center justify-center px-5 bg-gold text-ink font-mono font-semibold uppercase tracking-[0.18em] text-[13px] rounded-lg hover:bg-yellow-600 transition-colors"
+                >
+                  <span className="leading-none">EARLY ACCESS</span>
+                </Link>
+              </div>
 
-          {/* Mobile controls */}
-          <div className="flex md:hidden items-center gap-2">
-            <Link
-              href="/early-access"
-              className="inline-flex items-center justify-center px-4 h-11 bg-gold text-ink font-semibold rounded-lg text-xs whitespace-nowrap"
-            >
-              Early access
-            </Link>
-            <button
-              ref={menuButtonRef}
-              type="button"
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(true)}
-              className="flex items-center justify-center w-11 h-11 text-ink flex-shrink-0"
-            >
-              <span className="text-2xl leading-none" aria-hidden="true">☰</span>
-            </button>
-          </div>
+              {/* Mobile controls */}
+              <div className="flex md:hidden items-center gap-2">
+                <Link
+                  href="/early-access"
+                  className="inline-flex items-center justify-center px-4 h-11 bg-gold text-ink font-semibold rounded-lg text-xs whitespace-nowrap"
+                >
+                  Early access
+                </Link>
+                <button
+                  ref={menuButtonRef}
+                  type="button"
+                  aria-label="Open menu"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen(true)}
+                  className="flex items-center justify-center w-11 h-11 text-ink flex-shrink-0"
+                >
+                  <span className="text-2xl leading-none" aria-hidden="true">☰</span>
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </header>
 
