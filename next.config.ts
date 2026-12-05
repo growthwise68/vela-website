@@ -13,6 +13,19 @@ const nextConfig: NextConfig = {
     // this without re-running `npx tsc --noEmit` to confirm it's actually gone.
     ignoreBuildErrors: true,
   },
+  async headers() {
+    return [
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/json",
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
