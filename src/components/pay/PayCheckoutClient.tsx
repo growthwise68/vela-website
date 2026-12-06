@@ -169,6 +169,14 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
                 </div>
               </div>
 
+              {isSignUp ? (
+                <p className="font-sans text-xs text-inkMid">
+                  <span className="font-semibold text-ink">Tip:</span> Tap{" "}
+                  <span className="font-semibold text-ink">Save Password</span> if your phone asks
+                  — it lets you 1-tap sign in when you open VÉLA.
+                </p>
+              ) : null}
+
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button
                   type="submit"

@@ -34,8 +34,9 @@ export default function PayPage() {
             Phase one is open.
           </h1>
           <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
-            You&apos;ve been in our corner from early on, so you get in first. Create your VÉLA
-            login below, start your two-week free trial, and you&apos;re in.
+            You backed VÉLA early, so you&apos;re getting first access at our Founders rate
+            ($99.99/year vs. $149.99). Start with 2 weeks free to see if it helps — zero charge
+            until you decide to stay.
           </p>
 
           <ol className="mt-6 grid sm:grid-cols-3 gap-3">
@@ -78,7 +79,7 @@ export default function PayPage() {
               </span>
             </p>
             <p className="mt-1.5 font-sans text-xs text-cream/70">
-              iPhone is live today — Android is in Google Play review and follows right behind.
+              iPhone is live today — Android (Google Play) is not available yet, coming shortly.
             </p>
           </div>
         </div>

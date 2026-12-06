@@ -232,6 +232,11 @@ export function PaySuccessActions() {
               </a>
             ) : null}
           </div>
+          {!ANDROID_PLAY_STORE_URL ? (
+            <p className="mt-3 font-sans text-xs text-cream/70">
+              Android (Google Play) is not available yet — coming shortly.
+            </p>
+          ) : null}
           <p className="mt-4 font-sans text-sm text-cream/80 leading-relaxed max-w-md mx-auto">
             {signedInEmail
               ? `Sign in with ${signedInEmail} and your password — Core is already unlocked.`
