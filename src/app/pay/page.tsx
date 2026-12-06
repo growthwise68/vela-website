@@ -79,7 +79,7 @@ export default function PayPage() {
               </span>
             </p>
             <p className="mt-1.5 font-sans text-xs text-cream/70">
-              iPhone is live today — Android is in Google Play review and follows right behind.
+              iPhone is live today — Android (Google Play) is not available yet, coming shortly.
             </p>
           </div>
         </div>
