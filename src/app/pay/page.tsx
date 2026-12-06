@@ -34,8 +34,9 @@ export default function PayPage() {
             Phase one is open.
           </h1>
           <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
-            You&apos;ve been in our corner from early on, so you get in first. Create your VÉLA
-            login below, start your two-week free trial, and you&apos;re in.
+            You backed VÉLA early, so you&apos;re getting first access at our Founders rate
+            ($99.99/year vs. $149.99). Start with 2 weeks free to see if it helps — zero charge
+            until you decide to stay.
           </p>
 
           <ol className="mt-6 grid sm:grid-cols-3 gap-3">
