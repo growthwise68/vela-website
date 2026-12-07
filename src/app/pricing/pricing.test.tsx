@@ -36,7 +36,7 @@ describe("pricing page", () => {
   it("preserves trial, billing disclosures, and all three signup destinations", async () => {
     const { default: PricingPage } = await import("./page");
     const html = renderToStaticMarkup(React.createElement(PricingPage));
-    assert.equal((html.match(/href="\/early-access"/g) ?? []).length, 3);
+    assert.equal((html.match(/href="\/subscribe"/g) ?? []).length, 3);
     assert.equal((html.match(/>14 days free</g) ?? []).length, 3);
     assert.ok(html.includes("Locked in for as long as you stay subscribed."));
     assert.match(html, /sales tax or VAT may be added at checkout/);

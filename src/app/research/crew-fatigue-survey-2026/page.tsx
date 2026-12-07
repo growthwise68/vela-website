@@ -432,8 +432,8 @@ export default function CrewSurvey2026() {
             VÉLA is the rest and recovery app for long-haul cabin crew, built by crew. We ran this
             survey to understand what fatigue actually looks like from the jumpseat, and these
             answers shape how VÉLA gets built.{" "}
-            <Link href="/early-access" className="text-gold underline underline-offset-2 hover:opacity-80 transition-opacity">
-              Get early access
+            <Link href="/subscribe" className="text-gold underline underline-offset-2 hover:opacity-80 transition-opacity">
+              Subscribe now
             </Link>{" "}
             or read our free{" "}
             <Link href="/briefs" className="text-gold underline underline-offset-2 hover:opacity-80 transition-opacity">

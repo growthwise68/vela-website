@@ -193,7 +193,7 @@ export default function PricingPage() {
                   </ul>
 
                   <Link
-                    href="/early-access"
+                    href="/subscribe"
                     className={`mt-8 inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 py-3 font-mono text-sm font-semibold uppercase tracking-[0.03em] transition-colors ${
                       plan.style === "solid"
                         ? "bg-gold text-ink hover:bg-yellow-600"

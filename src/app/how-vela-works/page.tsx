@@ -436,10 +436,10 @@ export default function HowVelaWorks() {
       <FullBleed className="bg-night py-16 md:py-20">
         <div className="max-w-3xl mx-auto px-6 md:px-8 flex flex-wrap items-center gap-4">
           <Link
-            href="/early-access"
+            href="/subscribe"
             className="inline-block rounded-xl bg-gold px-6 py-3 font-mono text-xs uppercase tracking-[0.12em] text-ink font-semibold transition-colors hover:bg-goldSoft"
           >
-            Get early access
+            Subscribe Now
           </Link>
           <Link
             href="/research/crew-fatigue-survey-2026"

@@ -22,7 +22,7 @@ const footerExplore = [
   { href: "/research/crew-fatigue-survey-2026", label: "Research" },
   { href: "/briefs", label: "Briefs" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/early-access", label: "Early access" },
+  { href: "/subscribe", label: "Subscribe now" },
 ];
 
 const footerCrew = [
@@ -77,7 +77,8 @@ function FooterColumn({
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isPayFlow = pathname === "/pay" || Boolean(pathname?.startsWith("/pay/"));
+  const isSubscribeFlow = pathname === "/subscribe" || Boolean(pathname?.startsWith("/subscribe/"));
+  const isPayFlow = pathname === "/pay" || Boolean(pathname?.startsWith("/pay/")) || isSubscribeFlow;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -122,7 +123,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
           {isPayFlow ? (
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold font-semibold">
-              Phase one
+              {isSubscribeFlow ? "Subscribe" : "Phase one"}
             </span>
           ) : (
             <>
@@ -148,20 +149,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </nav>
 
                 <Link
-                  href="/early-access"
+                  href="/subscribe"
                   className="ml-10 h-10 inline-flex items-center justify-center px-5 bg-gold text-ink font-mono font-semibold uppercase tracking-[0.18em] text-[13px] rounded-lg hover:bg-yellow-600 transition-colors"
                 >
-                  <span className="leading-none">EARLY ACCESS</span>
+                  <span className="leading-none">SUBSCRIBE NOW</span>
                 </Link>
               </div>
 
               {/* Mobile controls */}
               <div className="flex md:hidden items-center gap-2">
                 <Link
-                  href="/early-access"
+                  href="/subscribe"
                   className="inline-flex items-center justify-center px-4 h-11 bg-gold text-ink font-semibold rounded-lg text-xs whitespace-nowrap"
                 >
-                  Early access
+                  Subscribe now
                 </Link>
                 <button
                   ref={menuButtonRef}
@@ -228,11 +229,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <Link
-              href="/early-access"
+              href="/subscribe"
               onClick={closeMenu}
               className="mt-10 inline-block w-full text-center px-6 py-4 bg-gold text-ink font-semibold rounded-xl text-base hover:bg-yellow-600 transition-colors"
             >
-              Get early access
+              Subscribe now
             </Link>
           </nav>
         </div>

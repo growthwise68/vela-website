@@ -33,11 +33,20 @@ export default function PayPage() {
           <h1 className="font-display text-4xl md:text-5xl font-light text-ink mb-4 leading-tight border-b-2 border-gold pb-4">
             Phase one is open.
           </h1>
-          <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
-            You backed VÉLA early, so you&apos;re getting first access at our Founders rate
-            ($99.99/year vs. $149.99). Start with 2 weeks free to see if it helps — zero charge
-            until you decide to stay.
-          </p>
+          <div className="space-y-4">
+            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
+              You backed VÉLA early, so you&apos;re getting first access at our Founders rate (
+              {pricingCopy.foundingAnnual}/year vs. {pricingCopy.annual}). Start with 2 weeks free
+              to see if it helps &mdash; zero charge until you decide to stay.
+            </p>
+            <div className="rounded-r-xl border-l-2 border-gold bg-parchment/70 px-4 py-3">
+              <p className="font-sans text-base md:text-lg text-ink leading-relaxed">
+                <strong className="font-semibold">VÉLA turns your roster into a personal plan</strong>{" "}
+                for sleep, light, meal timing, and caffeine across every duty, layover, and day off
+                &mdash; so you can show up sharp in the cabin, and get your life back on the ground.
+              </p>
+            </div>
+          </div>
 
           <ol className="mt-6 grid sm:grid-cols-3 gap-3">
             {[

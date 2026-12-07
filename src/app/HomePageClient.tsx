@@ -156,7 +156,7 @@ const glanceFacts: { icon: () => React.ReactElement; label: string; value: React
     ),
   },
   { icon: GlanceLockIcon, label: "Privacy", value: "Independent of any airline" },
-  { icon: GlancePhoneIcon, label: "Available on", value: "iPhone & Android · early access" },
+  { icon: GlancePhoneIcon, label: "Available on", value: "iPhone (Android coming soon)" },
 ];
 
 export default function HomePageClient() {
@@ -189,9 +189,9 @@ export default function HomePageClient() {
               <p className="font-sans text-xl md:text-2xl font-light text-inkMid mx-auto md:mx-0 max-w-[640px] mb-8 leading-relaxed">
                 It turns your roster into a plan for rest and recovery, empowering you to show up ready for every duty, layover, and day off.
               </p>
-              <CtaButton href="/early-access">Get Early Access</CtaButton>
+              <CtaButton href="/subscribe">Subscribe Now</CtaButton>
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mt-4">
-                VÉLA is currently in early access — join now to be first when it&rsquo;s ready.
+                Start with a 14-day free trial — cancel anytime.
               </p>
             </div>
 
@@ -478,9 +478,9 @@ export default function HomePageClient() {
           <p className="font-sans text-xl md:text-2xl text-cream/80 max-w-2xl mx-auto mb-10 leading-relaxed">
             Stop reacting. Start preparing. Use your layovers. Show up for your life outside the aircraft.
           </p>
-          <CtaButton href="/early-access">Get Early Access</CtaButton>
+          <CtaButton href="/subscribe">Subscribe Now</CtaButton>
           <p className="font-mono text-xs uppercase tracking-[0.15em] text-cream/60 mt-4">
-            VÉLA is currently in early access — join now to be first when it&rsquo;s ready.
+            Start with a 14-day free trial — cancel anytime.
           </p>
         </div>
       </FullBleed>
@@ -504,7 +504,7 @@ export default function HomePageClient() {
                 { "@type": "Question", name: "Can my airline see my data?", acceptedAnswer: { "@type": "Answer", text: "No. VÉLA is independent and not affiliated with any airline. You only enter dates and flight numbers, and your data stays private to your account." } },
                 { "@type": "Question", name: "Why is flying east harder than flying west?", acceptedAnswer: { "@type": "Answer", text: "Your body clock naturally runs slightly longer than 24 hours, so it finds it easier to stay up later (flying west) than to go to sleep earlier (flying east). Eastbound trips ask your body to shift in the direction it resists most." } },
                 { "@type": "Question", name: "How much does VÉLA cost?", acceptedAnswer: { "@type": "Answer", text: `VÉLA Core is ${pricingCopy.monthly} a month or ${pricingCopy.annual} a year. Founding Crew members get the annual plan for ${pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.` } },
-                { "@type": "Question", name: "When can I get VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is in early access now. Join the list to be first in when it opens to everyone." } },
+                { "@type": "Question", name: "When can I get VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is live now. Subscribe today to start your 14-day free trial." } },
               ],
             }),
           }}
@@ -557,7 +557,7 @@ export default function HomePageClient() {
               },
               {
                 q: "When can I get VÉLA?",
-                a: <>VÉLA is in early access now. <Link href="/early-access" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">Join the list</Link> to be first in when it opens to everyone.</>,
+                a: <>VÉLA is live now. <Link href="/subscribe" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">Subscribe now</Link> to start your 14-day free trial.</>,
               },
             ].map(({ q, a }) => (
               <details

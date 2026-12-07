@@ -257,10 +257,10 @@ export function BriefLayout({
 
           <div className="not-prose flex flex-wrap gap-4 items-center justify-center mb-10">
             <Link
-              href="/early-access"
+              href="/subscribe"
               className="inline-block px-8 py-4 bg-gold text-ink font-semibold rounded-xl text-base hover:bg-yellow-600 transition-all hover:scale-105"
             >
-              Get Early Access
+              Subscribe Now
             </Link>
             <a
               href={closing.pdfHref}
