@@ -81,4 +81,26 @@ describe("buildRevenueCatCheckoutUrl", () => {
     assert.equal(parsed.searchParams.get("utm_source"), "ig");
     assert.equal(parsed.searchParams.get("utm_content"), "crew42");
   });
+
+  it("preserves all 5 MailerLite UTM params alongside appUserId and email", () => {
+    const url = buildRevenueCatCheckoutUrl(
+      {
+        utm_source: "mailerlite",
+        utm_medium: "email",
+        utm_campaign: "phase_one",
+        utm_content: "email1_launch",
+        utm_term: "2026-12-07",
+      },
+      "https://pay.rev.cat/osvxmwaqqcojdxqs/",
+      { appUserId: "uid_abc123", email: "crew@example.com" }
+    );
+    const parsed = new URL(url);
+    assert.equal(parsed.pathname, "/osvxmwaqqcojdxqs/uid_abc123");
+    assert.equal(parsed.searchParams.get("email"), "crew@example.com");
+    assert.equal(parsed.searchParams.get("utm_source"), "mailerlite");
+    assert.equal(parsed.searchParams.get("utm_medium"), "email");
+    assert.equal(parsed.searchParams.get("utm_campaign"), "phase_one");
+    assert.equal(parsed.searchParams.get("utm_content"), "email1_launch");
+    assert.equal(parsed.searchParams.get("utm_term"), "2026-12-07");
+  });
 });

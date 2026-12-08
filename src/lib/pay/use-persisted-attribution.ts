@@ -6,6 +6,7 @@ import {
   pickAttributionFromSearchParams,
   readStoredAttribution,
   writeStoredAttribution,
+  type SearchParamsLike,
 } from "./attribution";
 import { type PayAttribution } from "./config";
 
@@ -14,7 +15,7 @@ import { type PayAttribution } from "./config";
  * sessionStorage and falling back to stored tags when the URL has none.
  */
 export function usePersistedAttribution(
-  searchParams: URLSearchParams | Record<string, string | string[] | undefined>
+  searchParams: SearchParamsLike
 ): PayAttribution {
   const urlAttribution = useMemo(
     () => pickAttributionFromSearchParams(searchParams),

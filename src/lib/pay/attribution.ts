@@ -4,16 +4,21 @@ import {
   type PayAttribution,
 } from "./config";
 
+export type SearchParamsLike =
+  | URLSearchParams
+  | { get(name: string): string | null }
+  | Record<string, string | string[] | undefined>;
+
 export function pickAttributionFromSearchParams(
-  params: URLSearchParams | Record<string, string | string[] | undefined>
+  params: SearchParamsLike
 ): PayAttribution {
   const out: PayAttribution = {};
   const get = (key: string): string | undefined => {
-    if (params instanceof URLSearchParams) {
-      const v = params.get(key);
+    if (typeof (params as { get?: unknown }).get === "function") {
+      const v = (params as { get(name: string): string | null }).get(key);
       return v && v.trim() ? v.trim() : undefined;
     }
-    const raw = params[key];
+    const raw = (params as Record<string, string | string[] | undefined>)[key];
     if (Array.isArray(raw)) return raw[0]?.trim() || undefined;
     return raw?.trim() || undefined;
   };

@@ -29,6 +29,23 @@ describe("pay attribution", () => {
     );
   });
 
+  it("extracts all 5 UTM params from ReadonlyURLSearchParams-like wrapper objects", () => {
+    const inner = new URLSearchParams(
+      "utm_source=mailerlite&utm_medium=email&utm_campaign=phase_one&utm_content=email1_launch&utm_term=2026-12-07"
+    );
+    const readonlyLike = {
+      get: (name: string) => inner.get(name),
+    };
+    assert.equal(readonlyLike instanceof URLSearchParams, false);
+    assert.deepEqual(pickAttributionFromSearchParams(readonlyLike), {
+      utm_source: "mailerlite",
+      utm_medium: "email",
+      utm_campaign: "phase_one",
+      utm_content: "email1_launch",
+      utm_term: "2026-12-07",
+    });
+  });
+
   it("maps waitlist columns with nulls for missing tags", () => {
     assert.deepEqual(
       attributionToWaitlistColumns({ utm_source: "qr", ref: "a" }),

@@ -21,7 +21,7 @@ export const VELA_OPEN_APP_URL =
 
 /**
  * Query keys read from the on-site pay URL (and share links).
- * utm_source, utm_medium, utm_campaign, and visitor utm_content forward to RC checkout;
+ * utm_source, utm_medium, utm_campaign, visitor utm_content, and utm_term forward to RC checkout;
  * ref is sent as utm_content only when the visit has no utm_content.
  */
 export const ATTRIBUTION_PARAM_KEYS = [
@@ -29,6 +29,7 @@ export const ATTRIBUTION_PARAM_KEYS = [
   "utm_medium",
   "utm_campaign",
   "utm_content",
+  "utm_term",
   "ref",
 ] as const;
 

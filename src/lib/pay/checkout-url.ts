@@ -43,6 +43,7 @@ export function buildRevenueCatCheckoutUrl(
   setUtmIfPresent(url, "utm_source", attribution.utm_source);
   setUtmIfPresent(url, "utm_medium", attribution.utm_medium);
   setUtmIfPresent(url, "utm_campaign", attribution.utm_campaign);
+  setUtmIfPresent(url, "utm_term", attribution.utm_term);
 
   const visitorContent = attribution.utm_content?.trim();
   const ref = attribution.ref?.trim();

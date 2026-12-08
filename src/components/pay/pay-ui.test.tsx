@@ -5,7 +5,8 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Window } from "happy-dom";
 
-let mockSearchParams = new URLSearchParams();
+let mockSearchParams: URLSearchParams | { get(name: string): string | null } =
+  new URLSearchParams();
 let mockIosStoreUrl = "";
 let mockAndroidStoreUrl = "";
 
@@ -31,6 +32,7 @@ mock.module("@/lib/pay/config", {
       "utm_medium",
       "utm_campaign",
       "utm_content",
+      "utm_term",
       "ref",
     ],
   },
@@ -47,6 +49,7 @@ mock.module("@/lib/pay/checkout-url", {
       if (attribution.utm_source) url.searchParams.set("utm_source", attribution.utm_source);
       if (attribution.utm_medium) url.searchParams.set("utm_medium", attribution.utm_medium);
       if (attribution.utm_campaign) url.searchParams.set("utm_campaign", attribution.utm_campaign);
+      if (attribution.utm_term) url.searchParams.set("utm_term", attribution.utm_term);
       if (attribution.utm_content) {
         url.searchParams.set("utm_content", attribution.utm_content);
       } else if (attribution.ref) {
@@ -532,6 +535,45 @@ describe("PayCheckoutClient markup", () => {
     assert.equal(parsed.searchParams.get("utm_medium"), "share");
     assert.equal(parsed.searchParams.get("utm_campaign"), "crew_invite");
     assert.equal(parsed.searchParams.get("utm_content"), "crew42");
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it("forwards all 5 UTM params from ReadonlyURLSearchParams-like searchParams onto checkout CTA", async () => {
+    mockWebPurchaseUrl = "https://pay.rev.cat/sandbox/example/wpl";
+    const inner = new URLSearchParams(
+      "utm_source=mailerlite&utm_medium=email&utm_campaign=phase_one&utm_content=email1_launch&utm_term=2026-12-07"
+    );
+    mockSearchParams = { get: (name: string) => inner.get(name) };
+    setupBrowserDom("https://velaforcrew.com/pay?" + inner.toString());
+
+    const { PayCheckoutClient } = await import(
+      `./PayCheckoutClient.tsx?readonly-utm=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<PayCheckoutClient siteOrigin="https://velaforcrew.com" />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const cta = container.querySelector('[data-testid="pay-checkout-cta"]');
+    assert.ok(cta);
+    const href = cta.getAttribute("href") ?? "";
+    const parsed = new URL(href);
+    assert.equal(parsed.searchParams.get("utm_source"), "mailerlite");
+    assert.equal(parsed.searchParams.get("utm_medium"), "email");
+    assert.equal(parsed.searchParams.get("utm_campaign"), "phase_one");
+    assert.equal(parsed.searchParams.get("utm_content"), "email1_launch");
+    assert.equal(parsed.searchParams.get("utm_term"), "2026-12-07");
 
     await act(async () => {
       root.unmount();
