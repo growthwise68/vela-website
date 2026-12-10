@@ -26,7 +26,7 @@ export default function RefundPolicyPage() {
               Refund policy
             </h1>
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-inkFaint mb-8">
-              Version 1.1 — 25 July 2026
+              Version 1.2 — 10 December 2026
             </p>
 
             <p>
@@ -49,10 +49,11 @@ export default function RefundPolicyPage() {
             <h2 id="direct">Purchased directly through velaforcrew.com</h2>
             <p>
               Subscriptions purchased directly through this website are sold by Vela4Crew Inc.,
-              the seller and merchant of record, and paid through Stripe. Your free trial costs
-              nothing. If you contact us within <strong>14 days of your first charge</strong> —
+              the seller and merchant of record, and paid through Stripe. Your 14-day free trial
+              costs nothing. If you contact us within <strong>7 days of your first charge</strong> —
               the first payment taken after your free trial ends — we&apos;ll issue a full refund
-              of that charge to your original payment method.
+              of that charge to your original payment method. (Statutory consumer rights in your
+              region still apply where required by law.)
             </p>
 
             <h2 id="how-to-request">How to request one</h2>
@@ -83,7 +84,7 @@ export default function RefundPolicyPage() {
             </p>
 
             <p className="mt-8 font-mono text-xs uppercase tracking-[0.15em] text-inkFaint">
-              Version 1.1 — 25 July 2026
+              Version 1.2 — 10 December 2026
             </p>
           </article>
         </div>
