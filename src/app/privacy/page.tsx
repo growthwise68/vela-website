@@ -222,7 +222,7 @@ export default function PrivacyPage() {
 
       <h2 id="ai">AI processing</h2>
       <p>
-        The current iOS version of the VÉLA app does not send roster or preference data to an AI
+        The current iOS and Android versions of the VÉLA app do not send roster or preference data to an AI
         provider. The VÉLA website does not currently generate AI advice. If a future version
         introduces AI processing, we will update this policy and the relevant app privacy
         disclosures before release, and provide notice and obtain consent where required before

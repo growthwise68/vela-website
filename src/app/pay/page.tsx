@@ -88,7 +88,7 @@ export default function PayPage() {
               </span>
             </p>
             <p className="mt-1.5 font-sans text-xs text-cream/70">
-              iPhone is live today — Android (Google Play) is not available yet, coming shortly.
+              Available now on iPhone (App Store) and Android (Google Play).
             </p>
           </div>
         </div>

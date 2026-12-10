@@ -627,15 +627,22 @@ describe("PaySuccessActions identified buyer & auth helpers", () => {
     container.remove();
   });
 
-  it("renders App Store download CTA prominently for identified buyer when IOS_APP_STORE_URL is set", async () => {
+  it("renders App Store and Google Play download CTAs prominently for identified buyer when store URLs are set", async () => {
     mockIosStoreUrl = "https://apps.apple.com/app/id6790456841";
+    mockAndroidStoreUrl =
+      "https://play.google.com/store/apps/details?id=com.velaforcrew.vela";
     mockSearchParams = new URLSearchParams({ app_user_id: "user_abc123" });
     const { PaySuccessActions } = await import(
-      `./PaySuccessActions.tsx?identified-ios=${Date.now()}`
+      `./PaySuccessActions.tsx?identified-stores=${Date.now()}`
     );
     const html = renderToStaticMarkup(<PaySuccessActions />);
     assert.match(html, /data-testid="ios-download-cta"/);
     assert.match(html, /https:\/\/apps\.apple\.com\/app\/id6790456841/);
+    assert.match(html, /data-testid="android-download-cta"/);
+    assert.match(
+      html,
+      /https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.velaforcrew\.vela/
+    );
     assert.match(html, /data-testid="open-vela-cta"/);
   });
 

@@ -156,7 +156,7 @@ const glanceFacts: { icon: () => React.ReactElement; label: string; value: React
     ),
   },
   { icon: GlanceLockIcon, label: "Privacy", value: "Independent of any airline" },
-  { icon: GlancePhoneIcon, label: "Available on", value: "iPhone (Android coming soon)" },
+  { icon: GlancePhoneIcon, label: "Available on", value: "iPhone & Android" },
 ];
 
 export default function HomePageClient() {

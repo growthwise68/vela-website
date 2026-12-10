@@ -13,7 +13,8 @@ export const IOS_APP_STORE_URL =
   "https://apps.apple.com/app/id6790456841";
 
 export const ANDROID_PLAY_STORE_URL =
-  process.env.NEXT_PUBLIC_ANDROID_PLAY_STORE_URL?.trim() || "";
+  process.env.NEXT_PUBLIC_ANDROID_PLAY_STORE_URL?.trim() ||
+  "https://play.google.com/store/apps/details?id=com.velaforcrew.vela";
 
 /** Opens the installed app after web purchase (universal link or custom scheme). */
 export const VELA_OPEN_APP_URL =
