@@ -98,18 +98,19 @@ function RatingRow({
  * 0–10 NPS scale: one row of 11 at >=400px, two rows (6 + 5) below that.
  * Buttons are grid-cell-relative (aspect-square, w-full) rather than a fixed
  * pixel size, so they scale down just enough to fit 11 across at ~400px and
- * scale back up on anything roomier — a fixed min-width can't do both.
- * "Not at all likely"/"Extremely likely" sit directly under 0 and 10 (as
- * their own grid cell's second row) so they stay correctly placed whichever
- * row 10 ends up wrapping to.
+ * scale back up on anything roomier — a fixed min-width can't do both. The
+ * endpoint labels are one caption line below the whole grid rather than
+ * sitting under 0 and 10 individually, so they read correctly regardless of
+ * whether the grid is wrapped into two rows or not.
  */
 function NpsRow({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
   const nums = Array.from({ length: 11 }, (_, i) => i);
   return (
-    <div className="grid grid-cols-6 min-[400px]:grid-cols-11 gap-x-1.5 gap-y-2 items-start">
-      {nums.map((n) => (
-        <div key={n} className="flex flex-col items-center gap-1">
+    <div>
+      <div className="grid grid-cols-6 min-[400px]:grid-cols-11 gap-x-1.5 gap-y-2">
+        {nums.map((n) => (
           <button
+            key={n}
             type="button"
             onClick={() => onChange(n)}
             aria-label={`${n} out of 10`}
@@ -122,18 +123,11 @@ function NpsRow({ value, onChange }: { value: number | null; onChange: (v: numbe
           >
             {n}
           </button>
-          {n === 0 && (
-            <span className="font-mono text-[8px] uppercase tracking-[0.03em] text-inkFaint text-center leading-tight">
-              Not at all likely
-            </span>
-          )}
-          {n === 10 && (
-            <span className="font-mono text-[8px] uppercase tracking-[0.03em] text-inkFaint text-center leading-tight">
-              Extremely likely
-            </span>
-          )}
-        </div>
-      ))}
+        ))}
+      </div>
+      <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-[0.1em] text-inkFaint">
+        0 = Not at all likely · 10 = Extremely likely
+      </p>
     </div>
   );
 }
