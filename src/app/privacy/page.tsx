@@ -87,6 +87,10 @@ export default function PrivacyPage() {
           impossible for us — or anyone else — to connect your survey responses to your identity.
         </li>
         <li>
+          <strong>Trial feedback</strong> — if you complete a feedback survey, we store your
+          answers with your email address so we can follow up if you&rsquo;ve agreed to it.
+        </li>
+        <li>
           <strong>Waitlist and early access sign-ups</strong> — if you join our waitlist or
           request early access, we collect your first name, email address, and optionally your
           airline. This information is used solely to contact you about VÉLA&rsquo;s launch and
