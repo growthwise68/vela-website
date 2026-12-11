@@ -5,8 +5,9 @@ import { createClient } from "@supabase/supabase-js";
  * POST /api/trial-feedback
  *
  * One insert per completed /trial-feedback survey — fired once, either when
- * "Continue with VÉLA" is tapped on the intent question, or from the
- * "What would change your mind?" follow-up (Finish or Skip, both submit).
+ * "Yes, it's packed" (stored as "continue") is tapped on the intent
+ * question, or from the "What would make VÉLA worth keeping?" follow-up
+ * (Finish or Skip, both submit).
  * Two submissions from the same email are two rows (no dedup/upsert), by
  * spec. Uses the same Supabase project (and the public anon key, same as
  * /api/survey) as the rest of the site; trial_feedback has no select grant
@@ -17,7 +18,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const PLATFORM_OPTIONS = ["ios", "android"];
 const PLAN_OPTIONS = ["monthly", "annual", "founding"];
-const FLYING_OPTIONS = ["None", "1–2 trips", "3 or more"];
+const FLYING_OPTIONS = ["none", "1-2", "3+"];
 const MOST_USED_OPTIONS = [
   "Rest Plan (sleep, meals, caffeine)",
   "Duty Prep",
@@ -26,7 +27,7 @@ const MOST_USED_OPTIONS = [
   "Adding my roster",
   "I haven't really used it",
 ];
-const INTENT_OPTIONS = ["Continue with VÉLA", "Not sure yet", "Won't continue"];
+const INTENT_OPTIONS = ["continue", "unsure", "wont_continue"];
 
 const TEXT_MAX = 2000;
 

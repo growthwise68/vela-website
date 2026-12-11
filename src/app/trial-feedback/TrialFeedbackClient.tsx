@@ -27,23 +27,34 @@ const EMPTY_ANSWERS: Answers = {
   change_mind: "",
 };
 
-const FLYING_OPTIONS = ["None", "1–2 trips", "3 or more"];
-const MOST_USED_OPTIONS = [
-  "Rest Plan (sleep, meals, caffeine)",
-  "Duty Prep",
-  "Insights (body clock vs local time)",
-  "Wellness score",
-  "Adding my roster",
-  "I haven't really used it",
+// Each option's display label can differ from its stored value — the
+// stored values are the API's enum contract (src/app/api/trial-feedback/route.ts)
+// and must match exactly even when the copy shown to the person changes.
+const FLYING_OPTIONS = [
+  { label: "Mostly days off or leave", value: "none" },
+  { label: "A trip or two", value: "1-2" },
+  { label: "A full roster", value: "3+" },
 ];
-const INTENT_OPTIONS = ["Continue with VÉLA", "Not sure yet", "Won't continue"];
+const MOST_USED_OPTIONS = [
+  { label: "Rest Plan (sleep, meals, caffeine)", value: "Rest Plan (sleep, meals, caffeine)" },
+  { label: "Duty Prep", value: "Duty Prep" },
+  { label: "Insights (body clock vs local time)", value: "Insights (body clock vs local time)" },
+  { label: "Wellness score", value: "Wellness score" },
+  { label: "Adding my roster", value: "Adding my roster" },
+  { label: "Honestly, I haven't used it much", value: "I haven't really used it" },
+];
+const INTENT_OPTIONS = [
+  { label: "Yes, it's packed", value: "continue" },
+  { label: "Still deciding", value: "unsure" },
+  { label: "Probably not", value: "wont_continue" },
+];
 
 const TEXT_MAX = 2000;
 const ADVANCE_DELAY_MS = 300;
 
 function getSteps(answers: Answers): Step[] {
   const steps: Step[] = ["intro", "q1", "q2", "q3", "q4", "q5", "q6", "q7"];
-  if (answers.intent === "Not sure yet" || answers.intent === "Won't continue") {
+  if (answers.intent === "unsure" || answers.intent === "wont_continue") {
     steps.push("q7b");
   }
   steps.push("thanks");
@@ -126,7 +137,7 @@ function NpsRow({ value, onChange }: { value: number | null; onChange: (v: numbe
         ))}
       </div>
       <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-[0.1em] text-inkFaint">
-        0 = Not at all likely · 10 = Extremely likely
+        0 = Not likely · 10 = I already have
       </p>
     </div>
   );
@@ -148,7 +159,11 @@ function ChoiceRow({ label, selected, onClick }: { label: string; selected: bool
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h1 className="font-display text-xl md:text-2xl font-light text-ink mb-4 leading-snug">{children}</h1>;
+  return <h1 className="font-display text-xl md:text-2xl font-light text-ink mb-2 leading-snug">{children}</h1>;
+}
+
+function Subtext({ children }: { children: React.ReactNode }) {
+  return <p className="font-sans text-sm text-inkMid mb-4 leading-snug">{children}</p>;
 }
 
 function BottomNav({
@@ -307,31 +322,32 @@ export function TrialFeedbackClient({
         {step === "intro" && (
           <div className="flex-1 flex flex-col justify-center text-center">
             <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-4 leading-tight">
-              Two weeks with VÉLA.
+              Your honest take.
             </h1>
             <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-7 max-w-sm mx-auto">
-              Your honest take. About 2 minutes, mostly quick taps.
+              Seven quick questions, about two minutes. Don&rsquo;t be polite; I&rsquo;d rather hear it
+              straight.
             </p>
             <button
               type="button"
               onClick={() => setStep("q1")}
               className="min-h-[44px] mx-auto px-8 py-3 rounded-xl bg-gold font-mono text-sm font-semibold uppercase tracking-[0.15em] text-ink transition-all hover:bg-yellow-600 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
             >
-              Start
+              Let&rsquo;s go
             </button>
           </div>
         )}
 
         {step === "q1" && (
           <>
-            <Heading>How much did you fly during your trial?</Heading>
-            <div className="flex flex-col gap-3 mb-2">
+            <Heading>What did your two weeks look like?</Heading>
+            <div className="flex flex-col gap-3 mt-4 mb-2">
               {FLYING_OPTIONS.map((opt) => (
                 <ChoiceRow
-                  key={opt}
-                  label={opt}
-                  selected={answers.flying === opt}
-                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, flying: opt })))}
+                  key={opt.value}
+                  label={opt.label}
+                  selected={answers.flying === opt.value}
+                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, flying: opt.value })))}
                 />
               ))}
             </div>
@@ -341,29 +357,31 @@ export function TrialFeedbackClient({
 
         {step === "q2" && (
           <>
-            <Heading>How useful has VÉLA been for you so far?</Heading>
-            <RatingRow
-              value={answers.usefulness}
-              min={1}
-              max={5}
-              minLabel="Not useful"
-              maxLabel="Very useful"
-              onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, usefulness: v })))}
-            />
+            <Heading>Has VÉLA made your trips feel any easier?</Heading>
+            <div className="mt-4">
+              <RatingRow
+                value={answers.usefulness}
+                min={1}
+                max={5}
+                minLabel="Not yet"
+                maxLabel="Noticeably easier"
+                onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, usefulness: v })))}
+              />
+            </div>
             <BottomNav onBack={goBack} showSkip={false} />
           </>
         )}
 
         {step === "q3" && (
           <>
-            <Heading>Which part of VÉLA have you used most?</Heading>
-            <div className="flex flex-col gap-3 mb-2">
+            <Heading>What have you leaned on most?</Heading>
+            <div className="flex flex-col gap-3 mt-4 mb-2">
               {MOST_USED_OPTIONS.map((opt) => (
                 <ChoiceRow
-                  key={opt}
-                  label={opt}
-                  selected={answers.most_used === opt}
-                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, most_used: opt })))}
+                  key={opt.value}
+                  label={opt.label}
+                  selected={answers.most_used === opt.value}
+                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, most_used: opt.value })))}
                 />
               ))}
             </div>
@@ -373,24 +391,30 @@ export function TrialFeedbackClient({
 
         {step === "q4" && (
           <>
-            <Heading>How well did VÉLA fit around your actual roster?</Heading>
-            <RatingRow
-              value={answers.roster_fit}
-              min={1}
-              max={5}
-              minLabel="Not at all"
-              maxLabel="Perfectly"
-              onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, roster_fit: v })))}
-            />
+            <Heading>Did the plans fit around your real roster?</Heading>
+            <div className="mt-4">
+              <RatingRow
+                value={answers.roster_fit}
+                min={1}
+                max={5}
+                minLabel="Not really"
+                maxLabel="Spot on"
+                onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, roster_fit: v })))}
+              />
+            </div>
             <BottomNav onBack={goBack} showSkip={false} />
           </>
         )}
 
         {step === "q5" && (
           <>
-            <Heading>What&rsquo;s been confusing, frustrating, or missing?</Heading>
+            <Heading>If you could change one thing about VÉLA, what would it be?</Heading>
+            <Subtext>
+              Something confusing, something missing, something that just didn&rsquo;t work. Nothing&rsquo;s
+              too small.
+            </Subtext>
             <label htmlFor="q5" className="sr-only">
-              What&rsquo;s been confusing, frustrating, or missing?
+              If you could change one thing about VÉLA, what would it be?
             </label>
             <textarea
               id="q5"
@@ -398,7 +422,7 @@ export function TrialFeedbackClient({
               maxLength={TEXT_MAX}
               value={answers.frustrations_or_missing}
               onChange={(e) => setAnswers((p) => ({ ...p, frustrations_or_missing: e.target.value }))}
-              placeholder="One sentence is enough…"
+              placeholder="Tell me like you'd tell a friend in the galley…"
               className="w-full rounded-xl border border-warmLine bg-cream px-4 py-3 font-sans text-base text-ink placeholder:text-inkFaint/80 outline-none focus:border-gold/60"
             />
             <BottomNav onBack={goBack} showSkip onSkip={advance} onNext={advance} />
@@ -407,22 +431,28 @@ export function TrialFeedbackClient({
 
         {step === "q6" && (
           <>
-            <Heading>How likely are you to recommend VÉLA to a crew friend?</Heading>
-            <NpsRow value={answers.nps} onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, nps: v })))} />
+            <Heading>How likely are you to tell a crew friend about VÉLA?</Heading>
+            <div className="mt-4">
+              <NpsRow
+                value={answers.nps}
+                onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, nps: v })))}
+              />
+            </div>
             <BottomNav onBack={goBack} showSkip={false} />
           </>
         )}
 
         {step === "q7" && (
           <>
-            <Heading>After your trial, what are you likely to do?</Heading>
+            <Heading>Is VÉLA coming on your next trip?</Heading>
+            <Subtext>No wrong answer. This helps me more than you&rsquo;d think.</Subtext>
             <div className="flex flex-col gap-3 mb-2">
               {INTENT_OPTIONS.map((opt) => (
                 <ChoiceRow
-                  key={opt}
-                  label={opt}
-                  selected={answers.intent === opt}
-                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, intent: opt })))}
+                  key={opt.value}
+                  label={opt.label}
+                  selected={answers.intent === opt.value}
+                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, intent: opt.value })))}
                 />
               ))}
             </div>
@@ -437,9 +467,9 @@ export function TrialFeedbackClient({
 
         {step === "q7b" && (
           <>
-            <Heading>What would change your mind?</Heading>
+            <Heading>What would make VÉLA worth keeping?</Heading>
             <label htmlFor="q7b" className="sr-only">
-              What would change your mind?
+              What would make VÉLA worth keeping?
             </label>
             <textarea
               id="q7b"
@@ -447,7 +477,7 @@ export function TrialFeedbackClient({
               maxLength={TEXT_MAX}
               value={answers.change_mind}
               onChange={(e) => setAnswers((p) => ({ ...p, change_mind: e.target.value }))}
-              placeholder="One sentence is enough…"
+              placeholder="Be as blunt as you like."
               className="w-full rounded-xl border border-warmLine bg-cream px-4 py-3 font-sans text-base text-ink placeholder:text-inkFaint/80 outline-none focus:border-gold/60"
             />
             {saveError && (
@@ -469,10 +499,14 @@ export function TrialFeedbackClient({
         {step === "thanks" && (
           <div className="flex-1 flex flex-col justify-center text-center">
             <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-4 leading-tight">
-              Thank you.
+              Thank you, really.
             </h1>
-            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-7 max-w-sm mx-auto">
-              I read every one. You&rsquo;ll hear back about what changes because of what you told me.
+            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-4 max-w-sm mx-auto">
+              I read every answer myself, and I&rsquo;ll let you know what changes because of what you told
+              me. Anything else on your mind? Just reply to my email.
+            </p>
+            <p className="font-display italic text-base text-inkMid mb-7">
+              A crew member who got tired of being tired
             </p>
             <Link
               href="/"
