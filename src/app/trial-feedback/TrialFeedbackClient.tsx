@@ -8,7 +8,7 @@ type Step = "intro" | "q1" | "q2" | "q3" | "q4" | "q5" | "q6" | "q7" | "q7b" | "
 type Answers = {
   flying: string | null;
   usefulness: number | null;
-  most_used: string | null;
+  most_helpful: string | null;
   roster_fit: number | null;
   frustrations_or_missing: string;
   nps: number | null;
@@ -19,7 +19,7 @@ type Answers = {
 const EMPTY_ANSWERS: Answers = {
   flying: null,
   usefulness: null,
-  most_used: null,
+  most_helpful: null,
   roster_fit: null,
   frustrations_or_missing: "",
   nps: null,
@@ -35,13 +35,12 @@ const FLYING_OPTIONS = [
   { label: "A trip or two", value: "1-2" },
   { label: "A full roster", value: "3+" },
 ];
-const MOST_USED_OPTIONS = [
-  { label: "Rest Plan (sleep, meals, caffeine)", value: "Rest Plan (sleep, meals, caffeine)" },
-  { label: "Duty Prep", value: "Duty Prep" },
-  { label: "Insights (body clock vs local time)", value: "Insights (body clock vs local time)" },
-  { label: "Wellness score", value: "Wellness score" },
-  { label: "Adding my roster", value: "Adding my roster" },
-  { label: "Honestly, I haven't used it much", value: "I haven't really used it" },
+const MOST_HELPFUL_OPTIONS = [
+  { label: "My personal rest plan (when to sleep, eat, etc.)", value: "rest_plan" },
+  { label: "Understanding why my body feels the way it does", value: "understanding" },
+  { label: "My wellness score", value: "wellness_score" },
+  { label: "Knowing where my body clock is at", value: "body_clock" },
+  { label: "Honestly, I haven't used it much", value: "not_used" },
 ];
 const INTENT_OPTIONS = [
   { label: "Yes, it's packed", value: "continue" },
@@ -374,14 +373,14 @@ export function TrialFeedbackClient({
 
         {step === "q3" && (
           <>
-            <Heading>What have you leaned on most?</Heading>
+            <Heading>What&rsquo;s helped you the most?</Heading>
             <div className="flex flex-col gap-3 mt-4 mb-2">
-              {MOST_USED_OPTIONS.map((opt) => (
+              {MOST_HELPFUL_OPTIONS.map((opt) => (
                 <ChoiceRow
                   key={opt.value}
                   label={opt.label}
-                  selected={answers.most_used === opt.value}
-                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, most_used: opt.value })))}
+                  selected={answers.most_helpful === opt.value}
+                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, most_helpful: opt.value })))}
                 />
               ))}
             </div>

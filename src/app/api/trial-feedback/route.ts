@@ -19,14 +19,7 @@ import { createClient } from "@supabase/supabase-js";
 const PLATFORM_OPTIONS = ["ios", "android"];
 const PLAN_OPTIONS = ["monthly", "annual", "founding"];
 const FLYING_OPTIONS = ["none", "1-2", "3+"];
-const MOST_USED_OPTIONS = [
-  "Rest Plan (sleep, meals, caffeine)",
-  "Duty Prep",
-  "Insights (body clock vs local time)",
-  "Wellness score",
-  "Adding my roster",
-  "I haven't really used it",
-];
+const MOST_HELPFUL_OPTIONS = ["rest_plan", "understanding", "wellness_score", "body_clock", "not_used"];
 const INTENT_OPTIONS = ["continue", "unsure", "wont_continue"];
 
 const TEXT_MAX = 2000;
@@ -79,7 +72,7 @@ export async function POST(req: NextRequest) {
       plan: cleanEnum(body.plan, PLAN_OPTIONS),
       flying: cleanEnum(body.flying, FLYING_OPTIONS),
       usefulness: cleanRating(body.usefulness, 1, 5),
-      most_used: cleanEnum(body.most_used, MOST_USED_OPTIONS),
+      most_helpful: cleanEnum(body.most_helpful, MOST_HELPFUL_OPTIONS),
       roster_fit: cleanRating(body.roster_fit, 1, 5),
       frustrations_or_missing: frustrationsOrMissing.value,
       nps: cleanRating(body.nps, 0, 10),
