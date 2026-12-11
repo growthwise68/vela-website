@@ -4,6 +4,7 @@ import Link from "next/link";
 import { pricingCopy } from "@/lib/pricing";
 import { mobileApplication } from "@/lib/structured-data";
 import { FullBleed } from "@/components/FullBleed";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 
 export const metadata: Metadata = {
   title: "Pricing and Free Trial",
@@ -205,6 +206,13 @@ export default function PricingPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 flex flex-col items-center">
+            <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mb-4">
+              Or get the app directly
+            </p>
+            <StoreBadges />
           </div>
         </div>
       </FullBleed>

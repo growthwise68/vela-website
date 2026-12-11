@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FullBleed } from "@/components/FullBleed";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { Cite } from "./Cite";
 import {
   HeroRings,
@@ -447,6 +448,9 @@ export default function HowVelaWorks() {
           >
             Read what 100+ crew told us →
           </Link>
+        </div>
+        <div className="max-w-3xl mx-auto px-6 md:px-8 mt-10">
+          <StoreBadges />
         </div>
       </FullBleed>
     </div>

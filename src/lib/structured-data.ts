@@ -1,4 +1,5 @@
 import { PRICES_USD_CENTS } from "./pricing";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "./storeLinks";
 
 const SITE = "https://velaforcrew.com";
 
@@ -17,7 +18,7 @@ export const organization = {
     postalCode: "19713",
     addressCountry: "US",
   },
-  sameAs: ["https://www.instagram.com/velaforcrew"],
+  sameAs: ["https://www.instagram.com/velaforcrew", APP_STORE_URL, GOOGLE_PLAY_URL],
 };
 
 export const mobileApplication = {
@@ -29,6 +30,8 @@ export const mobileApplication = {
   applicationCategory: "HealthApplication",
   operatingSystem: "iOS, Android",
   url: SITE,
+  installUrl: [APP_STORE_URL, GOOGLE_PLAY_URL],
+  downloadUrl: [APP_STORE_URL, GOOGLE_PLAY_URL],
   publisher: organization,
   offers: [
     {

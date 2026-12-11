@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { captureAttributionFromLocation } from "@/lib/pay/attribution";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 
 const mainNav = [
   { href: "/how-vela-works", label: "How it works" },
@@ -52,9 +53,11 @@ function Logo({ onClick, className = "" }: { onClick?: () => void; className?: s
 function FooterColumn({
   title,
   items,
+  extra,
 }: {
   title: string;
   items: { href: string; label: string }[];
+  extra?: React.ReactNode;
 }) {
   return (
     <div>
@@ -70,6 +73,7 @@ function FooterColumn({
             </Link>
           </li>
         ))}
+        {extra && <li className="pt-2 md:pt-3">{extra}</li>}
       </ul>
     </div>
   );
@@ -276,7 +280,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 column. */}
             <div className="grid grid-cols-3 gap-4 md:contents">
               <FooterColumn title="Explore" items={footerExplore} />
-              <FooterColumn title="Crew" items={footerCrew} />
+              <FooterColumn
+                title="Crew"
+                items={footerCrew}
+                extra={<StoreBadges size="small" className="items-start" />}
+              />
               <FooterColumn title="Legal" items={footerLegal} />
             </div>
           </div>
