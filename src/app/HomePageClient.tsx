@@ -189,9 +189,15 @@ export default function HomePageClient() {
               <p className="font-sans text-xl md:text-2xl font-light text-inkMid mx-auto md:mx-0 max-w-[640px] mb-8 leading-relaxed">
                 It turns your roster into a plan for rest and recovery, empowering you to show up ready for every duty, layover, and day off.
               </p>
-              <CtaButton href="/subscribe">Subscribe Now</CtaButton>
+              <Link
+                id="download"
+                href="/subscribe"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-gold px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-yellow-600"
+              >
+                <span className="leading-none">Subscribe now</span>
+              </Link>
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mt-4">
-                Start with a 14-day free trial — cancel anytime.
+                14-day free trial
               </p>
             </div>
 

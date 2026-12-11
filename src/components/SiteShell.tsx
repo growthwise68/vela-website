@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { captureAttributionFromLocation } from "@/lib/pay/attribution";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 
 const mainNav = [
   { href: "/how-vela-works", label: "How it works" },
@@ -267,6 +268,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint">
                 Built by crew, for crew.
               </p>
+              <StoreBadges size="footer" className="mt-5" />
             </div>
 
             {/* On mobile this renders as its own 3-column grid (unchanged from
