@@ -4,7 +4,9 @@ import { createClient } from "@supabase/supabase-js";
 /**
  * POST /api/trial-feedback
  *
- * One insert per completed /trial-feedback survey — fired once, at Q9.
+ * One insert per completed /trial-feedback survey — fired once, either when
+ * "Continue with VÉLA" is tapped on the intent question, or from the
+ * "What would change your mind?" follow-up (Finish or Skip, both submit).
  * Two submissions from the same email are two rows (no dedup/upsert), by
  * spec. Uses the same Supabase project (and the public anon key, same as
  * /api/survey) as the rest of the site; trial_feedback has no select grant
@@ -16,7 +18,7 @@ import { createClient } from "@supabase/supabase-js";
 const PLATFORM_OPTIONS = ["ios", "android"];
 const PLAN_OPTIONS = ["monthly", "annual", "founding"];
 const FLYING_OPTIONS = ["None", "1–2 trips", "3 or more"];
-const FEATURES_OPTIONS = [
+const MOST_USED_OPTIONS = [
   "Rest Plan (sleep, meals, caffeine)",
   "Duty Prep",
   "Insights (body clock vs local time)",
@@ -38,19 +40,6 @@ function cleanRating(value: unknown, min: number, max: number): number | null {
   if (!Number.isFinite(n)) return null;
   const rounded = Math.round(n);
   return rounded < min || rounded > max ? null : rounded;
-}
-
-function cleanBoolean(value: unknown): boolean | null {
-  return typeof value === "boolean" ? value : null;
-}
-
-function cleanFeatures(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const seen = new Set<string>();
-  for (const v of value) {
-    if (typeof v === "string" && FEATURES_OPTIONS.includes(v)) seen.add(v);
-  }
-  return [...seen];
 }
 
 /** Returns the trimmed string, or a rejection reason if it's too long. */
@@ -78,10 +67,8 @@ export async function POST(req: NextRequest) {
     const emailRaw = typeof body.email === "string" ? body.email.trim() : "";
     const email = emailRaw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw) ? emailRaw.toLowerCase() : null;
 
-    const loveOrWish = cleanText(body.love_or_wish, "love_or_wish");
-    if (!loveOrWish.ok) return NextResponse.json({ error: loveOrWish.error }, { status: 400 });
-    const frustrations = cleanText(body.frustrations, "frustrations");
-    if (!frustrations.ok) return NextResponse.json({ error: frustrations.error }, { status: 400 });
+    const frustrationsOrMissing = cleanText(body.frustrations_or_missing, "frustrations_or_missing");
+    if (!frustrationsOrMissing.ok) return NextResponse.json({ error: frustrationsOrMissing.error }, { status: 400 });
     const changeMind = cleanText(body.change_mind, "change_mind");
     if (!changeMind.ok) return NextResponse.json({ error: changeMind.error }, { status: 400 });
 
@@ -91,15 +78,12 @@ export async function POST(req: NextRequest) {
       plan: cleanEnum(body.plan, PLAN_OPTIONS),
       flying: cleanEnum(body.flying, FLYING_OPTIONS),
       usefulness: cleanRating(body.usefulness, 1, 5),
-      features_used: cleanFeatures(body.features_used),
+      most_used: cleanEnum(body.most_used, MOST_USED_OPTIONS),
       roster_fit: cleanRating(body.roster_fit, 1, 5),
-      love_or_wish: loveOrWish.value,
-      frustrations: frustrations.value,
+      frustrations_or_missing: frustrationsOrMissing.value,
       nps: cleanRating(body.nps, 0, 10),
       intent: cleanEnum(body.intent, INTENT_OPTIONS),
       change_mind: changeMind.value,
-      can_contact: cleanBoolean(body.can_contact),
-      wants_chat: cleanBoolean(body.wants_chat) ?? false,
     };
 
     const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);

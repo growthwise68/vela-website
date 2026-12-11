@@ -3,38 +3,32 @@
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 
-type Step = "intro" | "q1" | "q2" | "q3" | "q4" | "q5" | "q6" | "q7" | "q8" | "q8b" | "q9" | "thanks";
+type Step = "intro" | "q1" | "q2" | "q3" | "q4" | "q5" | "q6" | "q7" | "q7b" | "thanks";
 
 type Answers = {
   flying: string | null;
   usefulness: number | null;
-  features_used: string[];
+  most_used: string | null;
   roster_fit: number | null;
-  love_or_wish: string;
-  frustrations: string;
+  frustrations_or_missing: string;
   nps: number | null;
   intent: string | null;
   change_mind: string;
-  can_contact: boolean | null;
-  wants_chat: boolean;
 };
 
 const EMPTY_ANSWERS: Answers = {
   flying: null,
   usefulness: null,
-  features_used: [],
+  most_used: null,
   roster_fit: null,
-  love_or_wish: "",
-  frustrations: "",
+  frustrations_or_missing: "",
   nps: null,
   intent: null,
   change_mind: "",
-  can_contact: null,
-  wants_chat: false,
 };
 
 const FLYING_OPTIONS = ["None", "1–2 trips", "3 or more"];
-const FEATURES_OPTIONS = [
+const MOST_USED_OPTIONS = [
   "Rest Plan (sleep, meals, caffeine)",
   "Duty Prep",
   "Insights (body clock vs local time)",
@@ -42,17 +36,17 @@ const FEATURES_OPTIONS = [
   "Adding my roster",
   "I haven't really used it",
 ];
-const NONE_USED = "I haven't really used it";
 const INTENT_OPTIONS = ["Continue with VÉLA", "Not sure yet", "Won't continue"];
 
+const TEXT_MAX = 2000;
 const ADVANCE_DELAY_MS = 300;
 
 function getSteps(answers: Answers): Step[] {
-  const steps: Step[] = ["intro", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"];
+  const steps: Step[] = ["intro", "q1", "q2", "q3", "q4", "q5", "q6", "q7"];
   if (answers.intent === "Not sure yet" || answers.intent === "Won't continue") {
-    steps.push("q8b");
+    steps.push("q7b");
   }
-  steps.push("q9", "thanks");
+  steps.push("thanks");
   return steps;
 }
 
@@ -100,18 +94,47 @@ function RatingRow({
   );
 }
 
-function ChipButton({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) {
+/**
+ * 0–10 NPS scale: one row of 11 at >=400px, two rows (6 + 5) below that.
+ * Buttons are grid-cell-relative (aspect-square, w-full) rather than a fixed
+ * pixel size, so they scale down just enough to fit 11 across at ~400px and
+ * scale back up on anything roomier — a fixed min-width can't do both.
+ * "Not at all likely"/"Extremely likely" sit directly under 0 and 10 (as
+ * their own grid cell's second row) so they stay correctly placed whichever
+ * row 10 ends up wrapping to.
+ */
+function NpsRow({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
+  const nums = Array.from({ length: 11 }, (_, i) => i);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`min-h-[44px] px-4 py-2 rounded-full font-sans text-sm text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
-        selected ? "bg-gold text-ink font-semibold" : "border border-warmLine text-inkMid hover:border-gold"
-      }`}
-    >
-      {label}
-    </button>
+    <div className="grid grid-cols-6 min-[400px]:grid-cols-11 gap-x-1.5 gap-y-2 items-start">
+      {nums.map((n) => (
+        <div key={n} className="flex flex-col items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onChange(n)}
+            aria-label={`${n} out of 10`}
+            aria-pressed={value === n}
+            className={`aspect-square w-full min-w-[28px] rounded-full font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
+              value === n
+                ? "bg-gold text-ink font-semibold"
+                : "border border-warmLine text-inkMid hover:border-gold"
+            }`}
+          >
+            {n}
+          </button>
+          {n === 0 && (
+            <span className="font-mono text-[8px] uppercase tracking-[0.03em] text-inkFaint text-center leading-tight">
+              Not at all likely
+            </span>
+          )}
+          {n === 10 && (
+            <span className="font-mono text-[8px] uppercase tracking-[0.03em] text-inkFaint text-center leading-tight">
+              Extremely likely
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -131,7 +154,7 @@ function ChoiceRow({ label, selected, onClick }: { label: string; selected: bool
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h1 className="font-display text-xl md:text-2xl font-light text-ink mb-5 leading-snug">{children}</h1>;
+  return <h1 className="font-display text-xl md:text-2xl font-light text-ink mb-4 leading-snug">{children}</h1>;
 }
 
 function BottomNav({
@@ -150,7 +173,7 @@ function BottomNav({
   nextDisabled?: boolean;
 }) {
   return (
-    <div className="mt-auto pt-6 flex items-center justify-between gap-4">
+    <div className="mt-auto sticky bottom-0 flex-shrink-0 bg-cream pt-4 flex items-center justify-between gap-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <button
         type="button"
         onClick={onBack}
@@ -258,20 +281,6 @@ export function TrialFeedbackClient({
     window.setTimeout(advance, ADVANCE_DELAY_MS);
   }
 
-  function toggleFeature(label: string) {
-    setAnswers((prev) => {
-      let next = prev.features_used.includes(label)
-        ? prev.features_used.filter((l) => l !== label)
-        : [...prev.features_used, label];
-      if (label === NONE_USED && next.includes(NONE_USED)) {
-        next = [NONE_USED];
-      } else if (label !== NONE_USED) {
-        next = next.filter((l) => l !== NONE_USED);
-      }
-      return { ...prev, features_used: next };
-    });
-  }
-
   const steps = getSteps(answers);
   const questionSteps = steps.filter((s) => s !== "intro" && s !== "thanks");
   const progress =
@@ -279,7 +288,14 @@ export function TrialFeedbackClient({
   const showProgress = step !== "intro" && step !== "thanks";
 
   return (
-    <div className="h-screen bg-cream flex flex-col overflow-hidden">
+    <div className="h-[100dvh] bg-cream flex flex-col overflow-hidden">
+      {/* Small centred wordmark — not a link, so it can't be tapped away
+          from the survey mid-flow. */}
+      <div className="flex-shrink-0 flex items-center justify-center gap-1.5 pt-3 pb-1">
+        <img src="/vela-star.svg" alt="" aria-hidden="true" className="h-[0.85em] w-[0.85em]" />
+        <span className="font-display text-base font-medium tracking-tight text-ink">VÉLA</span>
+      </div>
+
       {showProgress && (
         <div className="w-full h-1 bg-warmLine/50 flex-shrink-0">
           <div
@@ -292,14 +308,14 @@ export function TrialFeedbackClient({
       <div
         ref={contentRef}
         tabIndex={-1}
-        className="flex-1 flex flex-col px-6 py-6 max-w-xl mx-auto w-full outline-none overflow-y-auto"
+        className="flex-1 flex flex-col px-6 pt-5 max-w-xl mx-auto w-full outline-none overflow-y-auto"
       >
         {step === "intro" && (
           <div className="flex-1 flex flex-col justify-center text-center">
-            <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-5 leading-tight">
+            <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-4 leading-tight">
               Two weeks with VÉLA.
             </h1>
-            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-8 max-w-sm mx-auto">
+            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-7 max-w-sm mx-auto">
               Your honest take. About 2 minutes, mostly quick taps.
             </p>
             <button
@@ -346,19 +362,18 @@ export function TrialFeedbackClient({
 
         {step === "q3" && (
           <>
-            <Heading>Which parts have you used?</Heading>
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-inkFaint -mt-4 mb-4">Pick any</p>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {FEATURES_OPTIONS.map((opt) => (
-                <ChipButton
+            <Heading>Which part of VÉLA have you used most?</Heading>
+            <div className="flex flex-col gap-3 mb-2">
+              {MOST_USED_OPTIONS.map((opt) => (
+                <ChoiceRow
                   key={opt}
                   label={opt}
-                  selected={answers.features_used.includes(opt)}
-                  onClick={() => toggleFeature(opt)}
+                  selected={answers.most_used === opt}
+                  onClick={() => selectAndAdvance(() => setAnswers((p) => ({ ...p, most_used: opt })))}
                 />
               ))}
             </div>
-            <BottomNav onBack={goBack} showSkip={false} onNext={advance} />
+            <BottomNav onBack={goBack} showSkip={false} />
           </>
         )}
 
@@ -379,15 +394,16 @@ export function TrialFeedbackClient({
 
         {step === "q5" && (
           <>
-            <Heading>What&rsquo;s one thing you love, or wish VÉLA did?</Heading>
+            <Heading>What&rsquo;s been confusing, frustrating, or missing?</Heading>
             <label htmlFor="q5" className="sr-only">
-              What&rsquo;s one thing you love, or wish VÉLA did?
+              What&rsquo;s been confusing, frustrating, or missing?
             </label>
             <textarea
               id="q5"
               rows={4}
-              value={answers.love_or_wish}
-              onChange={(e) => setAnswers((p) => ({ ...p, love_or_wish: e.target.value }))}
+              maxLength={TEXT_MAX}
+              value={answers.frustrations_or_missing}
+              onChange={(e) => setAnswers((p) => ({ ...p, frustrations_or_missing: e.target.value }))}
               placeholder="One sentence is enough…"
               className="w-full rounded-xl border border-warmLine bg-cream px-4 py-3 font-sans text-base text-ink placeholder:text-inkFaint/80 outline-none focus:border-gold/60"
             />
@@ -397,38 +413,13 @@ export function TrialFeedbackClient({
 
         {step === "q6" && (
           <>
-            <Heading>What&rsquo;s been confusing, frustrating or just didn&rsquo;t work?</Heading>
-            <label htmlFor="q6" className="sr-only">
-              What&rsquo;s been confusing, frustrating or just didn&rsquo;t work?
-            </label>
-            <textarea
-              id="q6"
-              rows={4}
-              value={answers.frustrations}
-              onChange={(e) => setAnswers((p) => ({ ...p, frustrations: e.target.value }))}
-              placeholder="One sentence is enough…"
-              className="w-full rounded-xl border border-warmLine bg-cream px-4 py-3 font-sans text-base text-ink placeholder:text-inkFaint/80 outline-none focus:border-gold/60"
-            />
-            <BottomNav onBack={goBack} showSkip onSkip={advance} onNext={advance} />
-          </>
-        )}
-
-        {step === "q7" && (
-          <>
             <Heading>How likely are you to recommend VÉLA to a crew friend?</Heading>
-            <RatingRow
-              value={answers.nps}
-              min={0}
-              max={10}
-              minLabel="Not at all likely"
-              maxLabel="Extremely likely"
-              onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, nps: v })))}
-            />
+            <NpsRow value={answers.nps} onChange={(v) => selectAndAdvance(() => setAnswers((p) => ({ ...p, nps: v })))} />
             <BottomNav onBack={goBack} showSkip={false} />
           </>
         )}
 
-        {step === "q8" && (
+        {step === "q7" && (
           <>
             <Heading>After your trial, what are you likely to do?</Heading>
             <div className="flex flex-col gap-3 mb-2">
@@ -441,88 +432,52 @@ export function TrialFeedbackClient({
                 />
               ))}
             </div>
-            <BottomNav onBack={goBack} showSkip={false} />
-          </>
-        )}
-
-        {step === "q8b" && (
-          <>
-            <Heading>What would change your mind?</Heading>
-            <label htmlFor="q8b" className="sr-only">
-              What would change your mind?
-            </label>
-            <textarea
-              id="q8b"
-              rows={4}
-              value={answers.change_mind}
-              onChange={(e) => setAnswers((p) => ({ ...p, change_mind: e.target.value }))}
-              placeholder="One sentence is enough…"
-              className="w-full rounded-xl border border-warmLine bg-cream px-4 py-3 font-sans text-base text-ink placeholder:text-inkFaint/80 outline-none focus:border-gold/60"
-            />
-            <BottomNav onBack={goBack} showSkip onSkip={advance} onNext={advance} />
-          </>
-        )}
-
-        {step === "q9" && (
-          <>
-            <Heading>Can we reach out about your answers?</Heading>
-            <div className="flex flex-col gap-3 mb-2">
-              {["Yes", "No"].map((opt) => {
-                const val = opt === "Yes";
-                return (
-                  <ChoiceRow
-                    key={opt}
-                    label={opt}
-                    selected={answers.can_contact === val}
-                    onClick={() =>
-                      setAnswers((p) => ({
-                        ...p,
-                        can_contact: val,
-                        wants_chat: val ? p.wants_chat : false,
-                      }))
-                    }
-                  />
-                );
-              })}
-            </div>
-
-            {answers.can_contact === true && (
-              <div className="flex items-start gap-3 mt-3">
-                <input
-                  id="q9-chat"
-                  type="checkbox"
-                  checked={answers.wants_chat}
-                  onChange={(e) => setAnswers((p) => ({ ...p, wants_chat: e.target.checked }))}
-                  className="mt-1 h-5 w-5 shrink-0 accent-gold"
-                />
-                <label htmlFor="q9-chat" className="text-sm leading-snug text-inkMid">
-                  I&rsquo;m up for a 15-minute chat.
-                </label>
-              </div>
-            )}
-
             {saveError && (
               <p className="mt-4 text-sm text-coral" role="alert">
                 {saveError}
               </p>
             )}
+            <BottomNav onBack={goBack} showSkip={false} />
+          </>
+        )}
 
+        {step === "q7b" && (
+          <>
+            <Heading>What would change your mind?</Heading>
+            <label htmlFor="q7b" className="sr-only">
+              What would change your mind?
+            </label>
+            <textarea
+              id="q7b"
+              rows={4}
+              maxLength={TEXT_MAX}
+              value={answers.change_mind}
+              onChange={(e) => setAnswers((p) => ({ ...p, change_mind: e.target.value }))}
+              placeholder="One sentence is enough…"
+              className="w-full rounded-xl border border-warmLine bg-cream px-4 py-3 font-sans text-base text-ink placeholder:text-inkFaint/80 outline-none focus:border-gold/60"
+            />
+            {saveError && (
+              <p className="mt-4 text-sm text-coral" role="alert">
+                {saveError}
+              </p>
+            )}
             <BottomNav
               onBack={goBack}
-              showSkip={false}
+              showSkip
+              onSkip={advance}
               onNext={advance}
               nextLabel={saving ? "Sending…" : saveError ? "Retry" : "Finish"}
-              nextDisabled={saving || answers.can_contact === null}
+              nextDisabled={saving}
             />
           </>
         )}
 
         {step === "thanks" && (
           <div className="flex-1 flex flex-col justify-center text-center">
-            <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-5 leading-tight">
+            <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-4 leading-tight">
               Thank you.
             </h1>
-            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-8 max-w-sm mx-auto">
+            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-7 max-w-sm mx-auto">
               I read every one. You&rsquo;ll hear back about what changes because of what you told me.
             </p>
             <Link

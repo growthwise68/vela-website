@@ -80,6 +80,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isSubscribeFlow = pathname === "/subscribe" || Boolean(pathname?.startsWith("/subscribe/"));
   const isPayFlow = pathname === "/pay" || Boolean(pathname?.startsWith("/pay/")) || isSubscribeFlow;
+  const isTrialFeedback = pathname === "/trial-feedback";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -115,6 +116,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {!isTrialFeedback && (
       <header
         inert={menuOpen || undefined}
         className="border-b border-warmLine bg-cream sticky top-0 z-20"
@@ -180,6 +182,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </header>
+      )}
 
       {/* Mobile full-screen menu */}
       {menuOpen && (
@@ -244,6 +247,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
+      {!isTrialFeedback && (
       <footer
         inert={menuOpen || undefined}
         className="w-full border-t border-warmLine bg-parchment"
@@ -298,6 +302,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+      )}
     </div>
   );
 }
