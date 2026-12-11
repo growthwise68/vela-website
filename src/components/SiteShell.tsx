@@ -53,11 +53,9 @@ function Logo({ onClick, className = "" }: { onClick?: () => void; className?: s
 function FooterColumn({
   title,
   items,
-  extra,
 }: {
   title: string;
   items: { href: string; label: string }[];
-  extra?: React.ReactNode;
 }) {
   return (
     <div>
@@ -73,7 +71,6 @@ function FooterColumn({
             </Link>
           </li>
         ))}
-        {extra && <li className="pt-2 md:pt-3">{extra}</li>}
       </ul>
     </div>
   );
@@ -271,6 +268,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint">
                 Built by crew, for crew.
               </p>
+              <StoreBadges size="footer" className="mt-5" />
             </div>
 
             {/* On mobile this renders as its own 3-column grid (unchanged from
@@ -280,11 +278,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 column. */}
             <div className="grid grid-cols-3 gap-4 md:contents">
               <FooterColumn title="Explore" items={footerExplore} />
-              <FooterColumn
-                title="Crew"
-                items={footerCrew}
-                extra={<StoreBadges size="small" className="items-start" />}
-              />
+              <FooterColumn title="Crew" items={footerCrew} />
               <FooterColumn title="Legal" items={footerLegal} />
             </div>
           </div>

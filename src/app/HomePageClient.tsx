@@ -9,7 +9,6 @@ import "swiper/css/pagination";
 import { organization, mobileApplication } from "@/lib/structured-data";
 import { FullBleed } from "@/components/FullBleed";
 import { CtaButton } from "@/components/ui/CtaButton";
-import { StoreBadges } from "@/components/ui/StoreBadges";
 import { PhoneFrame } from "@/components/home/PhoneFrame";
 import { HeroPhone } from "@/components/home/HeroPhone";
 import { CircadianShiftDemo } from "@/components/home/CircadianShiftDemo";
@@ -190,7 +189,13 @@ export default function HomePageClient() {
               <p className="font-sans text-xl md:text-2xl font-light text-inkMid mx-auto md:mx-0 max-w-[640px] mb-8 leading-relaxed">
                 It turns your roster into a plan for rest and recovery, empowering you to show up ready for every duty, layover, and day off.
               </p>
-              <StoreBadges id="download" className="justify-center md:justify-start" />
+              <Link
+                id="download"
+                href="/subscribe"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-gold px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-yellow-600"
+              >
+                <span className="leading-none">Subscribe now</span>
+              </Link>
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mt-4">
                 14-day free trial
               </p>
