@@ -33,7 +33,8 @@ export default function PayPage() {
             Stop losing your days off to your roster.
           </h1>
           <p className="font-sans text-sm md:text-base text-inkMid leading-relaxed">
-            Show up sharp on the jumpseat — and actually have energy for your life when you land. Try Véla free for 14 days ($0 due today), then lock in our Founding Crew rate ($99.99/yr, save $50/yr) or $14.99/mo. Cancel anytime.
+            Show up sharp on the jumpseat — and actually have energy for your life when you land.{" "}
+            <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due today), then lock in our Founding Crew rate ($99.99/yr, save $50/yr) or $14.99/mo. Cancel anytime.
           </p>
           <p className="mt-2 font-mono text-xs text-inkMid">
             iPhone (App Store) &amp; Android (Google Play)
