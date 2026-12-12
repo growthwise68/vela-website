@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
-import { pricingCopy } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Phase One — VÉLA Core",
@@ -25,72 +24,21 @@ function PayCheckoutFallback() {
 export default function PayPage() {
   return (
     <div className="w-full">
-      <FullBleed className="pt-12 md:pt-20 pb-8 md:pb-10">
+      <FullBleed className="pt-8 md:pt-14 pb-5 md:pb-6">
         <div className="max-w-2xl mx-auto px-6 md:px-8">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-3">
-            Phase one · Invite only
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-2">
+            PHASE ONE · FOUNDING CREW
           </p>
-          <h1 className="font-display text-4xl md:text-5xl font-light text-ink mb-4 leading-tight border-b-2 border-gold pb-4">
-            Phase one is open.
+          <h1 className="font-display text-3xl md:text-5xl font-light text-ink mb-3 leading-tight border-b-2 border-gold pb-3">
+            Stop losing your days off to your roster.
           </h1>
-          <div className="space-y-4">
-            <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed">
-              You backed VÉLA early, so you&apos;re getting first access at our Founders rate (
-              {pricingCopy.foundingAnnual}/year vs. {pricingCopy.annual}). Start with 2 weeks free
-              to see if it helps &mdash; zero charge until you decide to stay.
-            </p>
-            <div className="rounded-r-xl border-l-2 border-gold bg-parchment/70 px-4 py-3">
-              <p className="font-sans text-base md:text-lg text-ink leading-relaxed">
-                <strong className="font-semibold">VÉLA turns your roster into a personal plan</strong>{" "}
-                for sleep, light, meal timing, and caffeine across every duty, layover, and day off
-                &mdash; so you can show up sharp in the cabin, and get your life back on the ground.
-              </p>
-            </div>
-          </div>
-
-          <ol className="mt-6 grid sm:grid-cols-3 gap-3">
-            {[
-              { step: "1", label: "Create your VÉLA login" },
-              { step: "2", label: "Start your 2-week free trial" },
-              { step: "3", label: "Download VÉLA & sign in" },
-            ].map((item) => (
-              <li
-                key={item.step}
-                className="flex items-center gap-3 rounded-xl border border-warmLine bg-parchment/60 px-3.5 py-2.5"
-              >
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold font-mono text-xs font-semibold text-ink">
-                  {item.step}
-                </span>
-                <span className="font-sans text-xs font-medium text-ink">
-                  {item.label}
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-6 rounded-2xl border border-warmLine bg-night px-5 py-4 text-cream">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-goldSoft">
-                Founding Crew rate
-              </p>
-              <p className="font-mono text-xs text-cream/80">
-                14-day free trial · Cancel anytime
-              </p>
-            </div>
-            <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
-              <strong className="font-semibold text-goldSoft">
-                {pricingCopy.foundingAnnual}/year
-              </strong>{" "}
-              <span className="line-through text-cream/50">{pricingCopy.annual}/year</span>{" "}
-              <span className="text-cream/85">
-                (save {pricingCopy.foundingSavingVsAnnual}/yr · locked in while subscribed), or{" "}
-                {pricingCopy.monthly}/month.
-              </span>
-            </p>
-            <p className="mt-1.5 font-sans text-xs text-cream/70">
-              Available now on iPhone (App Store) and Android (Google Play).
-            </p>
-          </div>
+          <p className="font-sans text-sm md:text-base text-inkMid leading-relaxed">
+            Show up sharp on the jumpseat — and actually have energy for your life when you land.{" "}
+            <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due today), then lock in our Founding Crew rate ($99.99/yr, save $50/yr) or $14.99/mo. Cancel anytime.
+          </p>
+          <p className="mt-2 font-mono text-xs text-inkMid">
+            iPhone (App Store) &amp; Android (Google Play)
+          </p>
         </div>
       </FullBleed>
 
@@ -99,6 +47,15 @@ export default function PayPage() {
           <Suspense fallback={<PayCheckoutFallback />}>
             <PayCheckoutClient />
           </Suspense>
+
+          <div className="mt-6 rounded-xl border border-warmLine bg-parchment/60 px-4 py-3 text-center">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold font-semibold mb-1">
+              How it works
+            </p>
+            <p className="font-sans text-xs text-inkMid leading-relaxed">
+              1. Create your Véla login · 2. Start your 14-day free trial ($0 today) · 3. Download Véla &amp; sign in
+            </p>
+          </div>
         </div>
       </FullBleed>
     </div>
