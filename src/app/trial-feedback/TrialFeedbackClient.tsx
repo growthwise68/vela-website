@@ -88,7 +88,7 @@ function RatingRow({
             aria-pressed={value === n}
             className={`min-w-[44px] min-h-[44px] px-3 rounded-full font-mono text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
               value === n
-                ? "bg-gold text-ink font-semibold"
+                ? "bg-gold text-ink font-semibold motion-safe:animate-[tfSelectPulse_0.3s_ease-out]"
                 : "border border-warmLine text-inkMid hover:border-gold"
             }`}
           >
@@ -127,7 +127,7 @@ function NpsRow({ value, onChange }: { value: number | null; onChange: (v: numbe
             aria-pressed={value === n}
             className={`aspect-square w-full min-w-[28px] rounded-full font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
               value === n
-                ? "bg-gold text-ink font-semibold"
+                ? "bg-gold text-ink font-semibold motion-safe:animate-[tfSelectPulse_0.3s_ease-out]"
                 : "border border-warmLine text-inkMid hover:border-gold"
             }`}
           >
@@ -149,7 +149,9 @@ function ChoiceRow({ label, selected, onClick }: { label: string; selected: bool
       onClick={onClick}
       aria-pressed={selected}
       className={`w-full min-h-[44px] px-5 py-3 rounded-xl text-left font-sans text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
-        selected ? "bg-gold text-ink font-semibold" : "border border-warmLine text-inkMid hover:border-gold"
+        selected
+          ? "bg-gold text-ink font-semibold motion-safe:animate-[tfSelectPulse_0.3s_ease-out]"
+          : "border border-warmLine text-inkMid hover:border-gold"
       }`}
     >
       {label}
@@ -204,7 +206,7 @@ function BottomNav({
             type="button"
             onClick={onNext}
             disabled={nextDisabled}
-            className="min-h-[44px] px-6 rounded-xl bg-gold font-mono text-xs font-semibold uppercase tracking-[0.15em] text-ink transition-opacity hover:bg-yellow-600 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+            className="min-h-[44px] px-6 rounded-xl bg-gold font-mono text-xs font-semibold uppercase tracking-[0.15em] text-ink transition-all hover:bg-yellow-600 active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
           >
             {nextLabel}
           </button>
@@ -318,11 +320,19 @@ export function TrialFeedbackClient({
         tabIndex={-1}
         className="flex-1 flex flex-col px-6 pt-5 max-w-xl mx-auto w-full outline-none overflow-y-auto"
       >
+      {/* key={step} forces a remount on every step change, which restarts
+          the tfScreenIn entrance animation — a plain class toggle wouldn't
+          replay since the element itself wouldn't otherwise change. */}
+      <div key={step} className="flex-1 flex flex-col motion-safe:animate-[tfScreenIn_0.25s_ease-out_both]">
         {step === "intro" && (
           <div className="flex-1 flex flex-col justify-center text-center">
+            <div className="mb-5 flex justify-center motion-safe:animate-[tfStarIn_0.5s_ease-out_both]">
+              <img src="/vela-star.svg" alt="" aria-hidden="true" className="h-9 w-9" />
+            </div>
             <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-4 leading-tight">
               Your honest take.
             </h1>
+            <div className="mx-auto mb-5 h-px w-10 bg-gold/60" aria-hidden="true" />
             <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-7 max-w-sm mx-auto">
               Seven quick questions, about two minutes. Don&rsquo;t be polite; I&rsquo;d rather hear it
               straight.
@@ -330,7 +340,7 @@ export function TrialFeedbackClient({
             <button
               type="button"
               onClick={() => setStep("q1")}
-              className="min-h-[44px] mx-auto px-8 py-3 rounded-xl bg-gold font-mono text-sm font-semibold uppercase tracking-[0.15em] text-ink transition-all hover:bg-yellow-600 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+              className="min-h-[44px] mx-auto px-8 py-3 rounded-xl bg-gold font-mono text-sm font-semibold uppercase tracking-[0.15em] text-ink transition-all hover:bg-yellow-600 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
             >
               Let&rsquo;s go
             </button>
@@ -497,9 +507,13 @@ export function TrialFeedbackClient({
 
         {step === "thanks" && (
           <div className="flex-1 flex flex-col justify-center text-center">
+            <div className="mb-5 flex justify-center motion-safe:animate-[tfStarIn_0.5s_ease-out_both]">
+              <img src="/vela-star.svg" alt="" aria-hidden="true" className="h-9 w-9" />
+            </div>
             <h1 className="font-display text-3xl md:text-4xl font-light text-ink mb-4 leading-tight">
               Thank you, really.
             </h1>
+            <div className="mx-auto mb-5 h-px w-10 bg-gold/60" aria-hidden="true" />
             <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed mb-4 max-w-sm mx-auto">
               I read every answer myself, and I&rsquo;ll let you know what changes because of what you told
               me. Anything else on your mind? Just reply to my email.
@@ -515,6 +529,7 @@ export function TrialFeedbackClient({
             </Link>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

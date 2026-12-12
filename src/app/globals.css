@@ -33,6 +33,44 @@ body {
   }
 }
 
+/* /trial-feedback: per-screen entrance, a tap "settle" pulse on the option
+   just selected, and the intro/thank-you star mark drawing in. Referenced
+   via Tailwind's motion-safe:animate-[...] arbitrary syntax, so reduced-
+   motion users get the end state with no animation, same as menuIn above. */
+@keyframes tfScreenIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tfSelectPulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes tfStarIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Scoped to .gold-swiper so it only affects the homepage's carousel,
    not any other swiper instance on the site */
 .gold-swiper .swiper-pagination-bullet {
