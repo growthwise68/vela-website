@@ -83,6 +83,14 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
         ? await createAccountWithEmail(email, password)
         : await signInWithEmail(email, password);
       if (signedInUser) {
+        if (isSignUp && signedInUser.email) {
+          void fetch("/api/pay-dropoff", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: signedInUser.email }),
+            keepalive: true,
+          }).catch(() => {});
+        }
         const targetUrl = buildRevenueCatCheckoutUrl(attribution, undefined, {
           appUserId: signedInUser.uid,
           email: signedInUser.email,
