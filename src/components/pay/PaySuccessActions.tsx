@@ -175,6 +175,11 @@ export function PaySuccessActions() {
     if (redeemDecision.valid || isIdentifiedBuyer) {
       return;
     }
+    // Bare /pay/success visits (no redeem_url and no app_user_id) are bots,
+    // link previewers, or direct loads — not checkout faults.
+    if (redeemDecision.reason === "missing" && !(appUserId?.trim())) {
+      return;
+    }
     void sendPaySuccessRedeemUrlFault({
       raw,
       appUserId,

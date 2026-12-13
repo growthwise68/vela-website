@@ -471,6 +471,85 @@ describe("sendPaySuccessRedeemUrlFault (W5)", () => {
     });
     container.remove();
   });
+
+  it("W5 — bare /pay/success (no redeem_url, no app_user_id) runs useEffect without fetch", async () => {
+    process.env.NEXT_PUBLIC_VELA_FAIL_OPEN_SUPABASE_ANON_KEY = "fake-anon-key";
+    const fetchCalls: unknown[] = [];
+    globalThis.fetch = (async (...args: unknown[]) => {
+      fetchCalls.push(args);
+      return new Response(null, { status: 201 });
+    }) as typeof fetch;
+
+    setupBrowserDom("https://preview.example/pay/success");
+    mockSearchParams = new URLSearchParams();
+
+    const { PaySuccessActions } = await import(
+      `./PaySuccessActions.tsx?w5-bare-visit=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<PaySuccessActions />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    assert.equal(fetchCalls.length, 0);
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it("W5 — anonymous app_user_id without redeem_url still POSTs missing fault", async () => {
+    process.env.NEXT_PUBLIC_VELA_FAIL_OPEN_SUPABASE_ANON_KEY = "fake-anon-key";
+    const fetchCalls: Array<{ input: string; init: RequestInit }> = [];
+    globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+      fetchCalls.push({ input: String(input), init: init ?? {} });
+      return new Response(null, { status: 201 });
+    }) as typeof fetch;
+
+    setupBrowserDom(
+      "https://preview.example/pay/success?app_user_id=%24RCAnonymousID%3Aabc"
+    );
+    mockSearchParams = new URLSearchParams({
+      app_user_id: "$RCAnonymousID:abc",
+    });
+
+    const { PaySuccessActions } = await import(
+      `./PaySuccessActions.tsx?w5-anon-missing=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<PaySuccessActions />);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    assert.equal(fetchCalls.length, 1);
+    const body = JSON.parse(String(fetchCalls[0].init.body)) as {
+      check_id: string;
+      observed: { reason: string; app_user_id?: string };
+    };
+    assert.equal(body.check_id, "pay_success_redeem_url");
+    assert.equal(body.observed.reason, "missing");
+    assert.equal(body.observed.app_user_id, "$RCAnonymousID:abc");
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
 });
 
 describe("PayCheckoutClient markup", () => {
