@@ -6,6 +6,10 @@ import { StatCard, CopyAnchorButton, CitationBox, ResultTable, AutoOpenFromHash 
 const URL = "https://velaforcrew.com/research/crew-fatigue-survey-2026";
 const N = 106;
 
+const SOCIAL_DESCRIPTION =
+  "Anonymous survey of 100+ cabin crew on fatigue, recovery and rosters. Full results and methodology.";
+const SOCIAL_IMAGE = { url: `${URL}/opengraph-image`, width: 1200, height: 630 };
+
 export const metadata: Metadata = {
   title: "What 100+ Cabin Crew Told Us About Fatigue: 2026 Survey Results",
   description:
@@ -13,10 +17,17 @@ export const metadata: Metadata = {
   alternates: { canonical: URL },
   openGraph: {
     title: "What 100+ Cabin Crew Told Us About Fatigue — 2026 Survey",
-    description:
-      "Anonymous survey of 100+ cabin crew on fatigue, recovery and rosters. Full results and methodology.",
+    description: SOCIAL_DESCRIPTION,
     url: URL,
     type: "article",
+    siteName: "VÉLA for Crew",
+    images: [SOCIAL_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "What 100+ Cabin Crew Told Us About Fatigue — 2026 Survey",
+    description: SOCIAL_DESCRIPTION,
+    images: [SOCIAL_IMAGE],
   },
 };
 
@@ -27,10 +38,34 @@ const jsonLd = {
   description:
     "Results of an anonymous survey of 100+ cabin crew on fatigue, recovery, rosters and the impact of the job on life outside work.",
   url: URL,
+  image: `${URL}/opengraph-image`,
   datePublished: "2026-10-03",
+  dateModified: "2026-12-07",
+  mainEntityOfPage: { "@type": "WebPage", "@id": URL },
   author: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   publisher: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   about: ["Cabin crew fatigue", "Flight attendant fatigue", "Circadian rhythm", "Jet lag"],
+};
+
+const datasetJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: "VÉLA Crew Survey 2026",
+  description:
+    "Anonymous survey of 100+ long-haul cabin crew on fatigue acknowledgement, intention to leave, recovery time and body-clock tracking, run by VÉLA between 19 June and 30 November 2026.",
+  creator: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
+  temporalCoverage: "2026-06-19/2026-11-30",
+  measurementTechnique: "Anonymous online survey",
+  variableMeasured: [
+    "Fatigue acknowledgement by airline",
+    "Intention to leave the job",
+    "Recovery time after a long-haul trip",
+    "Body-clock tracking",
+  ],
+  size: `n=${N}`,
+  license:
+    'Free to quote or cite with credit to "VÉLA Crew Survey 2026 (n=106)" and a link to this page.',
+  url: URL,
 };
 
 type Option = { label: string; n: number };
@@ -44,6 +79,7 @@ type Finding = {
   multi?: boolean;
   highlight: string[];
   bg: "cream" | "parchment";
+  link?: { href: string; label: string };
 };
 
 const findings: Finding[] = [
@@ -112,6 +148,7 @@ const findings: Finding[] = [
     ],
     highlight: ["Three or four days", "I'm never fully back before the next trip", "Five days or more"],
     bg: "parchment",
+    link: { href: "/briefs/eating-across-time-zones", label: "Read: Eating Across Time Zones" },
   },
   {
     id: "wrong-moment",
@@ -129,6 +166,7 @@ const findings: Finding[] = [
     ],
     highlight: ["It's just part of the job now"],
     bg: "cream",
+    link: { href: "/briefs/2am-wake-up", label: "Read: Preparing for a 2am Wake-Up" },
   },
   {
     id: "episodes",
@@ -160,6 +198,7 @@ const findings: Finding[] = [
     ],
     highlight: ["Not really — I just know I'm tired", "Never even thought about it"],
     bg: "cream",
+    link: { href: "/how-vela-works", label: "See how VÉLA tracks your body clock" },
   },
   {
     id: "roster-planning",
@@ -244,6 +283,10 @@ export default function CrewSurvey2026() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }}
+      />
 
       {/* HEADER — H1 with an oversized gold stat beside it */}
       <FullBleed className="pt-16 md:pt-24 pb-10 md:pb-12">
@@ -305,6 +348,14 @@ export default function CrewSurvey2026() {
               </p>
             )}
             <ResultTable options={f.options} total={N} multi={f.multi} />
+            {f.link && (
+              <Link
+                href={f.link.href}
+                className="mt-4 inline-block font-mono text-xs uppercase tracking-[0.15em] text-gold hover:underline underline-offset-2"
+              >
+                {f.link.label} &rarr;
+              </Link>
+            )}
           </div>
         </FullBleed>
       ))}
@@ -329,6 +380,14 @@ export default function CrewSurvey2026() {
                 </summary>
                 <div className="pb-6">
                   <ResultTable options={f.options} total={N} multi={f.multi} />
+                  {f.link && (
+                    <Link
+                      href={f.link.href}
+                      className="mt-4 inline-block font-mono text-xs uppercase tracking-[0.15em] text-gold hover:underline underline-offset-2"
+                    >
+                      {f.link.label} &rarr;
+                    </Link>
+                  )}
                 </div>
               </details>
             ))}

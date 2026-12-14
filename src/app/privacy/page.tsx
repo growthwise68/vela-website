@@ -2,10 +2,28 @@ import type { Metadata } from "next";
 import { FullBleed } from "@/components/FullBleed";
 import { TableOfContents } from "@/components/ui/TableOfContents";
 
+const PRIVACY_URL = "https://velaforcrew.com/privacy";
+const PRIVACY_DESCRIPTION = "How VÉLA handles information when you use our services.";
+const DEFAULT_IMAGE = { url: "https://velaforcrew.com/opengraph-image", width: 1200, height: 630 };
+
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How VÉLA handles information when you use our services.",
-  alternates: { canonical: "https://velaforcrew.com/privacy" },
+  description: PRIVACY_DESCRIPTION,
+  alternates: { canonical: PRIVACY_URL },
+  openGraph: {
+    title: "Privacy Policy — VÉLA",
+    description: PRIVACY_DESCRIPTION,
+    url: PRIVACY_URL,
+    type: "website",
+    siteName: "VÉLA for Crew",
+    images: [DEFAULT_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy — VÉLA",
+    description: PRIVACY_DESCRIPTION,
+    images: [DEFAULT_IMAGE],
+  },
 };
 
 const tocItems = [
