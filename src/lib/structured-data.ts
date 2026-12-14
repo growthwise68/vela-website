@@ -26,7 +26,7 @@ export const mobileApplication = {
   name: "VÉLA",
   alternateName: ["VÉLA for Crew", "Vela for Crew", "Vela4Crew"],
   description:
-    "VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light and caffeine across every duty, layover and day off, so you stop starting every trip already exhausted.",
+    "VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light, caffeine and meals across every duty, layover and day off, so you stop starting every trip already exhausted.",
   applicationCategory: "HealthApplication",
   operatingSystem: "iOS, Android",
   url: SITE,

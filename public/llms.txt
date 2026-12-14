@@ -1,11 +1,11 @@
 # VÉLA
 
-> VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light and caffeine across every duty, layover and day off, so you stop starting every trip already exhausted. Built by crew, for crew. VÉLA is a lifestyle planning tool, not a medical device, and is independent of any airline.
+> VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light, caffeine and meals across every duty, layover and day off, so you stop starting every trip already exhausted. Built by crew, for crew. VÉLA is a lifestyle planning tool, not a medical device, and is independent of any airline.
 
 Crew add each duty by entering the date and flight number; VÉLA looks up times and airports automatically. It works with any airline that uses public flight numbers. VÉLA is available now on iPhone and Android.
 
 ## Download
-- [App Store](https://apps.apple.com/za/app/v%C3%A9la-for-crew/id6790456841): Download VÉLA for iPhone
+- [App Store](https://apps.apple.com/app/id6790456841): Download VÉLA for iPhone
 - [Google Play](https://play.google.com/store/apps/details?id=com.velaforcrew.vela): Download VÉLA for Android
 
 ## Product
