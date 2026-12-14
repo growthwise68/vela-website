@@ -510,7 +510,7 @@ export default function HomePageClient() {
                 { "@type": "Question", name: "Can my airline see my data?", acceptedAnswer: { "@type": "Answer", text: "No. VÉLA is independent and not affiliated with any airline. You only enter dates and flight numbers, and your data stays private to your account." } },
                 { "@type": "Question", name: "Why is flying east harder than flying west?", acceptedAnswer: { "@type": "Answer", text: "Your body clock naturally runs slightly longer than 24 hours, so it finds it easier to stay up later (flying west) than to go to sleep earlier (flying east). Eastbound trips ask your body to shift in the direction it resists most." } },
                 { "@type": "Question", name: "How much does VÉLA cost?", acceptedAnswer: { "@type": "Answer", text: `VÉLA Core is ${pricingCopy.monthly} a month or ${pricingCopy.annual} a year. Founding Crew members get the annual plan for ${pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.` } },
-                { "@type": "Question", name: "When can I get VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is live now. Subscribe today to start your 14-day free trial." } },
+                { "@type": "Question", name: "Where can I download VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is available now on the App Store for iPhone and on Google Play for Android. Every plan starts with a 14-day free trial." } },
               ],
             }),
           }}
@@ -562,8 +562,8 @@ export default function HomePageClient() {
                 a: <><Link href="/pricing" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">VÉLA Core</Link> is {pricingCopy.monthly} a month or {pricingCopy.annual} a year. Founding Crew members get the annual plan for {pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.</>,
               },
               {
-                q: "When can I get VÉLA?",
-                a: <>VÉLA is live now. <Link href="/subscribe" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">Subscribe now</Link> to start your 14-day free trial.</>,
+                q: "Where can I download VÉLA?",
+                a: <>VÉLA is available now on the App Store for iPhone and on Google Play for Android. Every plan starts with a 14-day free trial.</>,
               },
             ].map(({ q, a }) => (
               <details

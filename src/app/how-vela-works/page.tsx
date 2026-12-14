@@ -15,12 +15,12 @@ import {
 const PAGE_URL = "https://velaforcrew.com/how-vela-works";
 
 export const metadata: Metadata = {
-  title: "How VÉLA Works: The Science Behind Your Body-Clock Plan",
+  title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan",
   description:
     "How VÉLA estimates your body clock from your roster: the sleep science behind it, how it plans sleep, light, caffeine and meals for crew, and what it can and can't do.",
   alternates: { canonical: PAGE_URL },
   openGraph: {
-    title: "How VÉLA Works — The Science Behind Your Body-Clock Plan",
+    title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan — VÉLA",
     description:
       "How VÉLA estimates your body clock from your roster: the sleep science behind it, how it plans sleep, light, caffeine and meals for crew, and what it can and can't do.",
     url: PAGE_URL,
