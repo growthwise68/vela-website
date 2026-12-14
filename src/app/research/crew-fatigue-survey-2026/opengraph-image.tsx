@@ -9,7 +9,11 @@ export const contentType = shareImageContentType;
 export default async function Image() {
   const fonts = await loadShareImageFonts();
   return new ImageResponse(
-    <PageShareImage eyebrow="Crew Survey 2026" title="What 100+ Cabin Crew Told Us About Fatigue" />,
+    <PageShareImage
+      eyebrow="Crew Survey 2026"
+      title="What 100+ Cabin Crew Told Us About Fatigue"
+      titleSize={60}
+    />,
     withOptionalFonts({ ...size }, fonts)
   );
 }

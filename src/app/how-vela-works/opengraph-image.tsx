@@ -9,7 +9,11 @@ export const contentType = shareImageContentType;
 export default async function Image() {
   const fonts = await loadShareImageFonts();
   return new ImageResponse(
-    <PageShareImage eyebrow="The Science" title="The Science Behind Your Rest and Recovery Plan" />,
+    <PageShareImage
+      eyebrow="The Science"
+      title="The Science Behind Your Rest and Recovery Plan"
+      titleSize={60}
+    />,
     withOptionalFonts({ ...size }, fonts)
   );
 }
