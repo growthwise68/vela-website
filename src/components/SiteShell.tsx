@@ -22,7 +22,6 @@ const footerExplore = [
   { href: "/how-vela-works", label: "How it works" },
   { href: "/research/crew-fatigue-survey-2026", label: "Research" },
   { href: "/briefs", label: "Briefs" },
-  { href: "/guides/best-apps-for-cabin-crew", label: "Apps for crew" },
   { href: "/pricing", label: "Pricing" },
   { href: "/subscribe", label: "Subscribe now" },
 ];

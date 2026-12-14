@@ -21,9 +21,6 @@ Crew add each duty by entering the date and flight number; VÉLA looks up times 
 - [How to eat across time zones](https://velaforcrew.com/briefs/eating-across-time-zones): Meal timing for crew on days off, in flight and on layovers, with research sources
 - [All Recovery Briefs](https://velaforcrew.com/briefs): Free practical guides for crew
 
-## Guides
-- [The Best Apps for Cabin Crew and Flight Attendants (2026)](https://velaforcrew.com/guides/best-apps-for-cabin-crew): Real apps crew use for rosters, rest and recovery, layovers, community and interview prep
-
 ## Optional
 - [Support](https://velaforcrew.com/support)
 - [Terms](https://velaforcrew.com/terms)

@@ -7,7 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/briefs",
     "/briefs/2am-wake-up",
     "/briefs/eating-across-time-zones",
-    "/guides/best-apps-for-cabin-crew",
     "/how-vela-works",
     "/research/crew-fatigue-survey-2026",
     "/pricing",
