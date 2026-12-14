@@ -22,6 +22,7 @@ const footerExplore = [
   { href: "/how-vela-works", label: "How it works" },
   { href: "/research/crew-fatigue-survey-2026", label: "Research" },
   { href: "/briefs", label: "Briefs" },
+  { href: "/guides/best-apps-for-cabin-crew", label: "Apps for crew" },
   { href: "/pricing", label: "Pricing" },
   { href: "/subscribe", label: "Subscribe now" },
 ];
@@ -267,7 +268,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <div className="md:max-w-[260px]">
               <Logo className="mb-3" />
               <p className="font-sans text-sm text-inkMid leading-relaxed mb-2">
-                VÉLA is the rest and recovery app for long-haul cabin crew.
+                VÉLA is the rest and recovery app for long-haul cabin crew and flight attendants.
               </p>
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint">
                 Built by crew, for crew.

@@ -138,7 +138,7 @@ function GlancePhoneIcon() {
 }
 
 const glanceFacts: { icon: () => React.ReactElement; label: string; value: React.ReactNode }[] = [
-  { icon: GlancePlaneIcon, label: "For", value: "Long-haul cabin crew" },
+  { icon: GlancePlaneIcon, label: "For", value: "Long-haul cabin crew and flight attendants" },
   { icon: GlanceStarIcon, label: "Built by", value: "Cabin crew" },
   { icon: GlanceCalendarIcon, label: "You add", value: "Date + flight number" },
   { icon: GlanceRouteIcon, label: "It follows", value: "Your whole roster" },
@@ -502,6 +502,7 @@ export default function HomePageClient() {
               mainEntity: [
                 { "@type": "Question", name: "What is VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light and caffeine across every duty, layover and day off, so you stop starting every trip already exhausted." } },
                 { "@type": "Question", name: "Who is VÉLA for?", acceptedAnswer: { "@type": "Answer", text: "Long-haul cabin crew whose rosters cross time zones, with early reports, night sectors and back-to-back trips. It's built around how crew actually work, not around a single holiday flight." } },
+                { "@type": "Question", name: "Is VÉLA an app for flight attendants?", acceptedAnswer: { "@type": "Answer", text: "Yes. VÉLA is built for long-haul cabin crew and flight attendants at any airline. You add your duties by flight number, and it plans your rest, layovers and days off around your roster." } },
                 { "@type": "Question", name: "How is VÉLA different from a jet lag app?", acceptedAnswer: { "@type": "Answer", text: "Jet lag apps plan one trip and assume you recover afterwards. Crew rarely do: the next trip starts before your body clock has caught up. VÉLA follows your body clock across your whole roster, including days off, so each plan starts from where your body actually is." } },
                 { "@type": "Question", name: "How does VÉLA get my roster?", acceptedAnswer: { "@type": "Answer", text: "You add each duty by entering the date and flight number. VÉLA looks up the departure and arrival times and airports automatically, so there's no need to upload your full roster." } },
                 { "@type": "Question", name: "Does it work with my airline?", acceptedAnswer: { "@type": "Answer", text: "Yes, if your airline uses public flight numbers. VÉLA works with any airline's flights, so it isn't limited to one carrier." } },
@@ -528,6 +529,10 @@ export default function HomePageClient() {
               {
                 q: "Who is VÉLA for?",
                 a: <>Long-haul cabin crew whose rosters cross time zones, with early reports, night sectors and back-to-back trips. It&rsquo;s built around how crew actually work, not around a single holiday flight.</>,
+              },
+              {
+                q: "Is VÉLA an app for flight attendants?",
+                a: <>Yes. VÉLA is built for long-haul cabin crew and flight attendants at any airline. You add your duties by flight number, and it plans your rest, layovers and days off around your roster.</>,
               },
               {
                 q: "How is VÉLA different from a jet lag app?",
