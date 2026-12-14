@@ -5,6 +5,8 @@ const TITLE = "Recovery Briefs";
 const DESCRIPTION =
   "Short, practical guides for the exact moments this job tests you most. Free to download, no strings attached.";
 
+const BRIEFS_IMAGE = { url: `${URL}/opengraph-image`, width: 1200, height: 630 };
+
 export const metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -17,11 +19,13 @@ export const metadata = {
     url: URL,
     type: "website",
     siteName: "VÉLA for Crew",
+    images: [BRIEFS_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: `${TITLE} — VÉLA`,
     description: DESCRIPTION,
+    images: [BRIEFS_IMAGE],
   },
 };
 

@@ -1,13 +1,15 @@
 import { ImageResponse } from "next/og";
-import { ShareImage, shareImageSize, shareImageContentType } from "@/lib/ogImage";
+import { PageShareImage, shareImageSize, shareImageContentType } from "@/lib/ogImage";
+import { loadShareImageFonts } from "@/lib/ogFonts";
 
 export const alt = "What 100+ Cabin Crew Told Us About Fatigue: 2026 Survey Results";
 export const size = shareImageSize;
 export const contentType = shareImageContentType;
 
-export default function Image() {
+export default async function Image() {
+  const fonts = await loadShareImageFonts();
   return new ImageResponse(
-    <ShareImage tagline="What 100+ Cabin Crew Told Us About Fatigue — 2026 Survey" />,
-    { ...size }
+    <PageShareImage eyebrow="Crew Survey 2026" title="What 100+ Cabin Crew Told Us About Fatigue" />,
+    { ...size, fonts }
   );
 }

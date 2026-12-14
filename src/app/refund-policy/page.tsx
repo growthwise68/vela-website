@@ -4,6 +4,7 @@ import { TableOfContents } from "@/components/ui/TableOfContents";
 
 const REFUND_URL = "https://velaforcrew.com/refund-policy";
 const REFUND_DESCRIPTION = "How refunds work for VÉLA subscriptions.";
+const DEFAULT_IMAGE = { url: "https://velaforcrew.com/opengraph-image", width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   title: "Refund Policy",
@@ -15,11 +16,13 @@ export const metadata: Metadata = {
     url: REFUND_URL,
     type: "website",
     siteName: "VÉLA for Crew",
+    images: [DEFAULT_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Refund Policy — VÉLA",
     description: REFUND_DESCRIPTION,
+    images: [DEFAULT_IMAGE],
   },
 };
 

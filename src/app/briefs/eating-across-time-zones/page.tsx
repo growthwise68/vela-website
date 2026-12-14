@@ -51,6 +51,7 @@ const sources = [
 
 const SOCIAL_DESCRIPTION =
   "Your gut has its own body clock. Here's how to keep it on schedule across time zones. By crew, for crew.";
+const SOCIAL_IMAGE = { url: `${URL}/opengraph-image`, width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   title: "Eating Across Time Zones: Crew Guide",
@@ -63,11 +64,13 @@ export const metadata: Metadata = {
     url: URL,
     type: "article",
     siteName: "VÉLA for Crew",
+    images: [SOCIAL_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Eating Across Time Zones — VÉLA Recovery Brief 002",
     description: SOCIAL_DESCRIPTION,
+    images: [SOCIAL_IMAGE],
   },
 };
 

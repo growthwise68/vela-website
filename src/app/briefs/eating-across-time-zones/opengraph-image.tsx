@@ -1,13 +1,15 @@
 import { ImageResponse } from "next/og";
-import { ShareImage, shareImageSize, shareImageContentType } from "@/lib/ogImage";
+import { PageShareImage, shareImageSize, shareImageContentType } from "@/lib/ogImage";
+import { loadShareImageFonts } from "@/lib/ogFonts";
 
 export const alt = "Eating Across Time Zones: Crew Guide — VÉLA Recovery Brief 002";
 export const size = shareImageSize;
 export const contentType = shareImageContentType;
 
-export default function Image() {
+export default async function Image() {
+  const fonts = await loadShareImageFonts();
   return new ImageResponse(
-    <ShareImage tagline="Recovery Brief 002 — Eating Across Time Zones" />,
-    { ...size }
+    <PageShareImage eyebrow="Recovery Brief 002" title="Eating Across Time Zones" />,
+    { ...size, fonts }
   );
 }

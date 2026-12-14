@@ -6,6 +6,7 @@ const URL = "https://velaforcrew.com/briefs/2am-wake-up";
 const PDF = "/downloads/vela-recovery-brief-001-2am-wakeup.pdf";
 
 const SOCIAL_DESCRIPTION = "The full 24-hour plan for the earliest, hardest reports. By crew, for crew.";
+const SOCIAL_IMAGE = { url: `${URL}/opengraph-image`, width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   title: "2am Wake-Up Guide for Cabin Crew",
@@ -18,11 +19,13 @@ export const metadata: Metadata = {
     url: URL,
     type: "article",
     siteName: "VÉLA for Crew",
+    images: [SOCIAL_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Preparing for a 2am Wake-Up — VÉLA Recovery Brief 001",
     description: SOCIAL_DESCRIPTION,
+    images: [SOCIAL_IMAGE],
   },
 };
 

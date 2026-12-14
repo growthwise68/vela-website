@@ -4,6 +4,7 @@ import { TableOfContents } from "@/components/ui/TableOfContents";
 
 const TERMS_URL = "https://velaforcrew.com/terms";
 const TERMS_DESCRIPTION = "Terms governing use of the VÉLA website and app.";
+const DEFAULT_IMAGE = { url: "https://velaforcrew.com/opengraph-image", width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -15,11 +16,13 @@ export const metadata: Metadata = {
     url: TERMS_URL,
     type: "website",
     siteName: "VÉLA for Crew",
+    images: [DEFAULT_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Terms of Service — VÉLA",
     description: TERMS_DESCRIPTION,
+    images: [DEFAULT_IMAGE],
   },
 };
 

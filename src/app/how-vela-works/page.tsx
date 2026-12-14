@@ -15,6 +15,7 @@ import {
 const PAGE_URL = "https://velaforcrew.com/how-vela-works";
 const PAGE_DESCRIPTION =
   "How VÉLA estimates your body clock from your roster: the sleep science behind it, how it plans sleep, light, caffeine and meals for crew, and what it can and can't do.";
+const PAGE_IMAGE = { url: `${PAGE_URL}/opengraph-image`, width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan",
@@ -26,11 +27,13 @@ export const metadata: Metadata = {
     url: PAGE_URL,
     type: "article",
     siteName: "VÉLA for Crew",
+    images: [PAGE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan — VÉLA",
     description: PAGE_DESCRIPTION,
+    images: [PAGE_IMAGE],
   },
 };
 
