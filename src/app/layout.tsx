@@ -44,6 +44,13 @@ export const metadata: Metadata = {
   },
   description:
     "VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light and caffeine across every duty, layover and day off. Built by crew, for crew.",
+  openGraph: {
+    siteName: "VÉLA for Crew",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
   other: {
     "apple-itunes-app": `app-id=${APP_STORE_APP_ID}`,
   },

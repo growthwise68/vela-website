@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
 import { FullBleed } from "@/components/FullBleed";
 
+const SUPPORT_URL = "https://velaforcrew.com/support";
+const SUPPORT_DESCRIPTION =
+  "Get help with VÉLA — contact, frequently asked questions, and how we handle your account and data.";
+
 export const metadata: Metadata = {
   title: "Support",
-  description:
-    "Get help with VÉLA — contact, frequently asked questions, and how we handle your account and data.",
-  alternates: { canonical: "https://velaforcrew.com/support" },
+  description: SUPPORT_DESCRIPTION,
+  alternates: { canonical: SUPPORT_URL },
+  openGraph: {
+    title: "Support — VÉLA",
+    description: SUPPORT_DESCRIPTION,
+    url: SUPPORT_URL,
+    type: "website",
+    siteName: "VÉLA for Crew",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Support — VÉLA",
+    description: SUPPORT_DESCRIPTION,
+  },
 };
 
 const supportEmail = "founder@velaforcrew.com";

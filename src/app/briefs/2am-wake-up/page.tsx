@@ -5,17 +5,24 @@ import { CrewNote, ChecklistScore, TimelineTrack } from "@/components/BriefBlock
 const URL = "https://velaforcrew.com/briefs/2am-wake-up";
 const PDF = "/downloads/vela-recovery-brief-001-2am-wakeup.pdf";
 
+const SOCIAL_DESCRIPTION = "The full 24-hour plan for the earliest, hardest reports. By crew, for crew.";
+
 export const metadata: Metadata = {
-  title: "How to Prepare for a 2am Wake-Up: A Cabin Crew Guide — Recovery Brief 001",
+  title: "2am Wake-Up Guide for Cabin Crew",
   description:
     "A 24-hour plan for cabin crew facing a 2am wake-up: when to stop caffeine, how to fall asleep at 7pm, what to do the moment your alarm goes, and how to recover after landing.",
   alternates: { canonical: URL },
   openGraph: {
     title: "Preparing for a 2am Wake-Up — VÉLA Recovery Brief 001",
-    description:
-      "The full 24-hour plan for the earliest, hardest reports. By crew, for crew.",
+    description: SOCIAL_DESCRIPTION,
     url: URL,
     type: "article",
+    siteName: "VÉLA for Crew",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Preparing for a 2am Wake-Up — VÉLA Recovery Brief 001",
+    description: SOCIAL_DESCRIPTION,
   },
 };
 
@@ -26,7 +33,10 @@ const jsonLd = {
   description:
     "A 24-hour plan for cabin crew facing a 2am wake-up and early report.",
   url: URL,
+  image: `${URL}/opengraph-image`,
   datePublished: "2026-08-07",
+  dateModified: "2026-10-06",
+  mainEntityOfPage: { "@type": "WebPage", "@id": URL },
   author: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   publisher: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   isPartOf: { "@type": "CollectionPage", name: "VÉLA Recovery Briefs", url: "https://velaforcrew.com/briefs" },

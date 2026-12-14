@@ -2,10 +2,25 @@ import type { Metadata } from "next";
 import { FullBleed } from "@/components/FullBleed";
 import { TableOfContents } from "@/components/ui/TableOfContents";
 
+const TERMS_URL = "https://velaforcrew.com/terms";
+const TERMS_DESCRIPTION = "Terms governing use of the VÉLA website and app.";
+
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms governing use of the VÉLA website and app.",
-  alternates: { canonical: "https://velaforcrew.com/terms" },
+  description: TERMS_DESCRIPTION,
+  alternates: { canonical: TERMS_URL },
+  openGraph: {
+    title: "Terms of Service — VÉLA",
+    description: TERMS_DESCRIPTION,
+    url: TERMS_URL,
+    type: "website",
+    siteName: "VÉLA for Crew",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms of Service — VÉLA",
+    description: TERMS_DESCRIPTION,
+  },
 };
 
 const tocItems = [

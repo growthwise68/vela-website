@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BriefLayout, type BriefStage } from "@/components/BriefLayout";
 import { CrewNote, BoardingPassCard } from "@/components/BriefBlocks";
 
@@ -6,29 +7,67 @@ const URL = "https://velaforcrew.com/briefs/eating-across-time-zones";
 const PDF = "/downloads/vela-recovery-brief-002-eating-across-time-zones.pdf";
 
 const sources = [
-  "Chrononutrition and Gut Health: Exploring the Relationship Between Meal Timing and the Gut Microbiome. PubMed, 2025.",
-  "Circadian rhythms, gut microbiota, and diet: possible implications for health. Nutrition, Metabolism & Cardiovascular Diseases, 2023.",
-  "Meal timing is a critical factor for maintenance of gut homeostasis around the clock. bioRxiv, 2025.",
-  "VÉLA crew survey, n=106, 2026.",
-  "Health Implications of Shift Work in Airline Pilots and Cabin Crew: A Narrative Review and Pilot Study Findings. MDPI Nutrients, 2025.",
-  "Circadian rhythm and the gut microbiome: a synchrony to the metabolic response to diet. The Egyptian Journal of Internal Medicine, 2026.",
-  "Unraveling the Impact of Travel on Circadian Rhythm and Crafting Optimal Management Approaches: A Systematic Review. Cureus / PMC, 2026.",
-  "Circadian Disorganization Alters Intestinal Microbiota. PLOS One, 2014.",
-  "Shift work, gut dysbiosis, and circadian misalignment: the combined impact of nighttime light exposure, nutrients, and microbiota rhythmicity. Chronobiology International, 2025.",
-  "Gut Microbiota-Derived Short Chain Fatty Acids Induce Circadian Clock Entrainment in Mouse Peripheral Tissue. Scientific Reports, 2018.",
+  {
+    text: "Chrononutrition and Gut Health: Exploring the Relationship Between Meal Timing and the Gut Microbiome. PubMed, 2025.",
+    href: "https://doi.org/10.1007/s13668-025-00670-z",
+  },
+  {
+    text: "Circadian rhythms, gut microbiota, and diet: possible implications for health. Nutrition, Metabolism & Cardiovascular Diseases, 2023.",
+    href: "https://doi.org/10.1016/j.numecd.2023.05.009",
+  },
+  {
+    text: "Meal timing is a critical factor for maintenance of gut homeostasis around the clock. bioRxiv, 2025.",
+    href: "https://doi.org/10.1101/2025.08.12.669757",
+  },
+  {
+    text: "VÉLA crew survey, n=106, 2026.",
+    href: "/research/crew-fatigue-survey-2026",
+  },
+  {
+    text: "Health Implications of Shift Work in Airline Pilots and Cabin Crew: A Narrative Review and Pilot Study Findings. MDPI Nutrients, 2025.",
+    href: "https://doi.org/10.3390/nu17243906",
+  },
+  {
+    text: "Circadian rhythm and the gut microbiome: a synchrony to the metabolic response to diet. The Egyptian Journal of Internal Medicine, 2026.",
+    href: "https://doi.org/10.1186/s43162-026-00620-3",
+  },
+  {
+    text: "Unraveling the Impact of Travel on Circadian Rhythm and Crafting Optimal Management Approaches: A Systematic Review. Cureus / PMC, 2026.",
+    href: "https://doi.org/10.7759/cureus.71316",
+  },
+  {
+    text: "Circadian Disorganization Alters Intestinal Microbiota. PLOS One, 2014.",
+    href: "https://doi.org/10.1371/journal.pone.0097500",
+  },
+  {
+    text: "Shift work, gut dysbiosis, and circadian misalignment: the combined impact of nighttime light exposure, nutrients, and microbiota rhythmicity. Chronobiology International, 2025.",
+    href: "https://doi.org/10.1080/07420528.2025.2540039",
+  },
+  {
+    text: "Gut Microbiota-Derived Short Chain Fatty Acids Induce Circadian Clock Entrainment in Mouse Peripheral Tissue. Scientific Reports, 2018.",
+    href: "https://doi.org/10.1038/s41598-018-19836-7",
+  },
 ];
 
+const SOCIAL_DESCRIPTION =
+  "Your gut has its own body clock. Here's how to keep it on schedule across time zones. By crew, for crew.";
+
 export const metadata: Metadata = {
-  title: "How to Eat Across Time Zones: A Cabin Crew Guide — Recovery Brief 002",
+  title: "Eating Across Time Zones: Crew Guide",
   description:
     "Why long-haul crew get bloating, cramping and mismatched appetite on trips, and how meal timing on days off, in flight and on layovers helps keep your gut clock on schedule.",
   alternates: { canonical: URL },
   openGraph: {
     title: "Eating Across Time Zones — VÉLA Recovery Brief 002",
-    description:
-      "Your gut has its own body clock. Here's how to keep it on schedule across time zones. By crew, for crew.",
+    description: SOCIAL_DESCRIPTION,
     url: URL,
     type: "article",
+    siteName: "VÉLA for Crew",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Eating Across Time Zones — VÉLA Recovery Brief 002",
+    description: SOCIAL_DESCRIPTION,
   },
 };
 
@@ -39,11 +78,18 @@ const jsonLd = {
   description:
     "Why long-haul crew get digestive problems on trips, and how meal timing helps keep the gut clock on schedule.",
   url: URL,
+  image: `${URL}/opengraph-image`,
   datePublished: "2026-08-30",
+  dateModified: "2026-12-04",
+  mainEntityOfPage: { "@type": "WebPage", "@id": URL },
   author: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   publisher: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   isPartOf: { "@type": "CollectionPage", name: "VÉLA Recovery Briefs", url: "https://velaforcrew.com/briefs" },
-  citation: sources.map((s) => ({ "@type": "CreativeWork", name: s })),
+  citation: sources.map((s) => ({
+    "@type": "CreativeWork",
+    name: s.text,
+    url: s.href.startsWith("http") ? s.href : `https://velaforcrew.com${s.href}`,
+  })),
 };
 
 function Cite({ n }: { n: number[] }) {
@@ -286,7 +332,20 @@ export default function Brief002() {
                   id={`source-${i + 1}`}
                   className="font-sans text-sm leading-relaxed text-inkMid py-2"
                 >
-                  {s}
+                  {s.href.startsWith("http") ? (
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-gold transition-colors"
+                    >
+                      {s.text}
+                    </a>
+                  ) : (
+                    <Link href={s.href} className="hover:text-gold transition-colors">
+                      {s.text}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ol>

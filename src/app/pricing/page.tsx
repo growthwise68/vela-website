@@ -6,12 +6,26 @@ import { mobileApplication } from "@/lib/structured-data";
 import { FullBleed } from "@/components/FullBleed";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 
+const PRICING_URL = "https://velaforcrew.com/pricing";
+const PRICING_DESCRIPTION = `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Founding Crew is ${pricingCopy.foundingAnnual}/year, locked in for as long as you stay. Every plan starts with a 14-day free trial.`;
+
 export const metadata: Metadata = {
   title: "Pricing and Free Trial",
-  description:
-    `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Founding Crew is ${pricingCopy.foundingAnnual}/year, locked in for as long as you stay. Every plan starts with a 14-day free trial.`,
+  description: PRICING_DESCRIPTION,
   alternates: {
-    canonical: "https://velaforcrew.com/pricing",
+    canonical: PRICING_URL,
+  },
+  openGraph: {
+    title: "Pricing and Free Trial — VÉLA",
+    description: PRICING_DESCRIPTION,
+    url: PRICING_URL,
+    type: "website",
+    siteName: "VÉLA for Crew",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing and Free Trial — VÉLA",
+    description: PRICING_DESCRIPTION,
   },
 };
 
