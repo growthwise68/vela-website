@@ -13,24 +13,34 @@
 // upstream repo no longer ships separate static files for Cormorant
 // Garamond or Outfit the way it still does for DM Mono.
 //
-// Each `fetch(new URL('./literal/path.ttf', import.meta.url))` call below
-// MUST write its path as a literal string directly in that expression, not
-// through a shared helper taking a path parameter — Next's bundler only
-// intercepts and bundles this pattern via static analysis of the literal
-// at its exact call site. Routing it through a variable (an earlier
-// version of this file did exactly that) means the literal fetch runs
-// against a real file:// URL at runtime instead, which Node's fetch
-// doesn't support ("[TypeError: fetch failed] ... not implemented...
-// yet...") — that's what broke the previous deploy. This also has no
-// network dependency: an even earlier version fetched these fonts from
-// Google Fonts at what turned out to be build time, which failed outright
-// for a different reason.
+// Reads these via fs.readFile + a real filesystem path, NOT
+// fetch(new URL('./font.ttf', import.meta.url)) — that's Next's documented
+// pattern for local fonts in opengraph-image routes, but it only works for
+// a DYNAMICALLY rendered route. These routes have no params, so Next
+// statically prerenders them at build time; webpack still rewrites the
+// literal `new URL(...)` into a bundled asset reference
+// (/_next/static/media/Font.<hash>.ttf), but during that static-prerender
+// build step there's no request origin to resolve a root-relative URL
+// against, so Node's fetch throws "Failed to parse URL" on exactly that
+// path. Reading the file straight off disk has no such origin dependency,
+// and process.cwd() is the project root both at build time (where these
+// routes actually run, since nothing here has dynamic params) and if a
+// route here were ever made dynamic later.
+//
+// An earlier version of this file routed every font through a shared
+// helper taking a path parameter, which broke a different Next-specific
+// optimization (the literal-path requirement above) and fetched from a
+// literal file:// URL at runtime instead, which Node's fetch doesn't
+// support either. fs.readFile has neither failure mode.
 //
 // The `name`/`weight` values registered here are what Satori actually
 // matches against each element's `fontFamily`/`fontWeight` CSS — not the
 // font file's own internal name-table metadata (which is stale/wrong on
 // the instanced files, e.g. still says "Cormorant Garamond Light" for the
 // Regular instance; harmless, since it's never read for this).
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 export type LoadedFont = {
   name: string;
@@ -39,38 +49,27 @@ export type LoadedFont = {
   style: "normal";
 };
 
-function assertLoaded(name: string, weight: number, data: ArrayBuffer): ArrayBuffer {
-  // Fail loudly and at build time if a font didn't actually load — the
-  // whole point of this file existing is to stop share images from
-  // silently falling back to the default sans again.
-  if (!data || data.byteLength === 0) {
-    throw new Error(`[ogFonts] ${name} ${weight} loaded as an empty buffer — the font file is missing or corrupt.`);
+function toArrayBuffer(buffer: Buffer): ArrayBuffer {
+  return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
+}
+
+async function loadFont(name: string, weight: LoadedFont["weight"], fileName: string): Promise<LoadedFont> {
+  const filePath = path.join(process.cwd(), "src/app/fonts/og", fileName);
+  const buffer = await readFile(filePath);
+  if (!buffer || buffer.byteLength === 0) {
+    // Fail loudly and at build time if a font didn't actually load — the
+    // whole point of this file existing is to stop share images from
+    // silently falling back to the default sans again.
+    throw new Error(`[ogFonts] ${name} ${weight} loaded as an empty buffer from ${filePath}.`);
   }
-  return data;
+  return { name, weight, style: "normal", data: toArrayBuffer(buffer) };
 }
 
 export async function loadShareImageFonts(): Promise<LoadedFont[]> {
-  const [cormorantLight, cormorantRegular, dmMono, outfit] = await Promise.all([
-    fetch(new URL("../app/fonts/og/CormorantGaramond-Light.ttf", import.meta.url)).then((r) => r.arrayBuffer()),
-    fetch(new URL("../app/fonts/og/CormorantGaramond-Regular.ttf", import.meta.url)).then((r) => r.arrayBuffer()),
-    fetch(new URL("../app/fonts/og/DMMono-Regular.ttf", import.meta.url)).then((r) => r.arrayBuffer()),
-    fetch(new URL("../app/fonts/og/Outfit-Regular.ttf", import.meta.url)).then((r) => r.arrayBuffer()),
+  return Promise.all([
+    loadFont("Cormorant Garamond", 300, "CormorantGaramond-Light.ttf"),
+    loadFont("Cormorant Garamond", 400, "CormorantGaramond-Regular.ttf"),
+    loadFont("DM Mono", 400, "DMMono-Regular.ttf"),
+    loadFont("Outfit", 400, "Outfit-Regular.ttf"),
   ]);
-
-  return [
-    {
-      name: "Cormorant Garamond",
-      weight: 300,
-      style: "normal",
-      data: assertLoaded("Cormorant Garamond", 300, cormorantLight),
-    },
-    {
-      name: "Cormorant Garamond",
-      weight: 400,
-      style: "normal",
-      data: assertLoaded("Cormorant Garamond", 400, cormorantRegular),
-    },
-    { name: "DM Mono", weight: 400, style: "normal", data: assertLoaded("DM Mono", 400, dmMono) },
-    { name: "Outfit", weight: 400, style: "normal", data: assertLoaded("Outfit", 400, outfit) },
-  ];
 }
