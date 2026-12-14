@@ -59,3 +59,22 @@ export async function loadShareImageFonts(): Promise<LoadedFont[]> {
     .filter((r): r is PromiseFulfilledResult<LoadedFont> => r.status === "fulfilled")
     .map((r) => r.value);
 }
+
+/**
+ * ImageResponse's `fonts` option is all-or-nothing: Satori throws "No fonts
+ * are loaded" if you pass it an empty array, even though omitting the option
+ * entirely is fine (it falls back to Satori's own bundled default font).
+ * These opengraph-image routes get prerendered at BUILD time (not per
+ * request, which is what the fetch-at-request-time reasoning above assumed),
+ * so if the Google Fonts fetch can't reach the network from wherever the
+ * build runs, every font in loadShareImageFonts() silently comes back empty
+ * — this wraps that case so the build still succeeds, just with the
+ * fallback font instead of the real brand fonts, rather than failing the
+ * whole deployment.
+ */
+export function withOptionalFonts<T extends Record<string, unknown>>(
+  base: T,
+  fonts: LoadedFont[]
+): T | (T & { fonts: LoadedFont[] }) {
+  return fonts.length > 0 ? { ...base, fonts } : base;
+}
