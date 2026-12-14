@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { PageShareImage, shareImageSize, shareImageContentType } from "@/lib/ogImage";
-import { loadShareImageFonts, withOptionalFonts } from "@/lib/ogFonts";
+import { loadShareImageFonts } from "@/lib/ogFonts";
 
 export const alt = "How VÉLA Works: The Science Behind Your Rest and Recovery Plan";
 export const size = shareImageSize;
@@ -14,6 +14,6 @@ export default async function Image() {
       title="The Science Behind Your Rest and Recovery Plan"
       titleSize={60}
     />,
-    withOptionalFonts({ ...size }, fonts)
+    { ...size, fonts }
   );
 }

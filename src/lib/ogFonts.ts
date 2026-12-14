@@ -1,14 +1,30 @@
-// Loads the real brand fonts for next/og's ImageResponse (via Satori, which
-// only supports ttf/otf/woff — not the woff2 files self-hosted for the real
-// site, see src/app/layout.tsx) from .ttf files bundled directly in the repo
-// at src/app/fonts/og/. This is the officially documented local-font pattern
-// for opengraph-image routes (fetch(new URL('./Font.ttf', import.meta.url)))
-// and, critically, has no network dependency: an earlier version of this
-// file fetched the fonts from Google Fonts at request time, which turned out
-// to actually run at BUILD time (these routes get prerendered when
-// possible) in an environment where that outbound fetch wasn't reliable,
-// breaking the whole deployment. Reading a bundled local file can't fail
-// that way.
+// Loads the real brand fonts for next/og's ImageResponse (via Satori) from
+// STATIC .ttf files bundled directly in the repo at src/app/fonts/og/.
+//
+// Satori only accepts static ttf/otf — not variable fonts (the "[wght]"
+// files Google Fonts ships by default for these three families) and not
+// woff2 (which is what this project self-hosts for the real site, see
+// src/app/layout.tsx). The files here were produced by downloading each
+// family's variable font from Google's own GitHub repo and instancing a
+// true static weight out of it with fonttools' varLib.instancer (confirmed
+// via TTFont inspection: no `fvar` table, correct OS/2.usWeightClass, and
+// genuinely different glyph metrics between the Light and Regular
+// instances — not just two copies of the same default instance), since the
+// upstream repo no longer ships separate static files for Cormorant
+// Garamond or Outfit the way it still does for DM Mono.
+//
+// This has no network dependency — an earlier version fetched fonts from
+// Google Fonts at what turned out to be build time (these routes get
+// prerendered when possible), which broke the deploy outright, and the
+// version after that used real static files but Satori still fell back to
+// its default font because those files turned out to still be variable
+// instances rather than truly static ones.
+//
+// The `name`/`weight` values registered here are what Satori actually
+// matches against each element's `fontFamily`/`fontWeight` CSS — not the
+// font file's own internal name-table metadata (which is stale/wrong on
+// the instanced files, e.g. still says "Cormorant Garamond Light" for the
+// Regular instance; harmless, since it's never read for this).
 
 async function loadLocalFont(relativePath: string): Promise<ArrayBuffer> {
   const res = await fetch(new URL(relativePath, import.meta.url));
@@ -22,37 +38,29 @@ export type LoadedFont = {
   style: "normal";
 };
 
-export async function loadShareImageFonts(): Promise<LoadedFont[]> {
-  try {
-    const [cormorantLight, cormorantRegular, dmMono, outfit] = await Promise.all([
-      loadLocalFont("../app/fonts/og/cormorant-garamond-300.ttf"),
-      loadLocalFont("../app/fonts/og/cormorant-garamond-400.ttf"),
-      loadLocalFont("../app/fonts/og/dm-mono-400.ttf"),
-      loadLocalFont("../app/fonts/og/outfit-400.ttf"),
-    ]);
-    return [
-      { name: "Cormorant Garamond", data: cormorantLight, weight: 300, style: "normal" },
-      { name: "Cormorant Garamond", data: cormorantRegular, weight: 400, style: "normal" },
-      { name: "DM Mono", data: dmMono, weight: 400, style: "normal" },
-      { name: "Outfit", data: outfit, weight: 400, style: "normal" },
-    ];
-  } catch {
-    // Should not happen — these are bundled local files — but a share image
-    // with the fallback font beats a failed build.
-    return [];
-  }
-}
+type FontSpec = { name: string; weight: LoadedFont["weight"]; path: string };
 
-/**
- * ImageResponse's `fonts` option is all-or-nothing: Satori throws "No fonts
- * are loaded" if given an empty array, where omitting the option entirely
- * falls back fine to Satori's bundled default. Kept as a defensive guard —
- * loading local bundled files should always succeed, but if one ever goes
- * missing this keeps the build from failing outright.
- */
-export function withOptionalFonts<T extends Record<string, unknown>>(
-  base: T,
-  fonts: LoadedFont[]
-): T | (T & { fonts: LoadedFont[] }) {
-  return fonts.length > 0 ? { ...base, fonts } : base;
+const FONT_SPECS: FontSpec[] = [
+  { name: "Cormorant Garamond", weight: 300, path: "../app/fonts/og/CormorantGaramond-Light.ttf" },
+  { name: "Cormorant Garamond", weight: 400, path: "../app/fonts/og/CormorantGaramond-Regular.ttf" },
+  { name: "DM Mono", weight: 400, path: "../app/fonts/og/DMMono-Regular.ttf" },
+  { name: "Outfit", weight: 400, path: "../app/fonts/og/Outfit-Regular.ttf" },
+];
+
+export async function loadShareImageFonts(): Promise<LoadedFont[]> {
+  const fonts = await Promise.all(
+    FONT_SPECS.map(async (spec) => {
+      const data = await loadLocalFont(spec.path);
+      // Fail loudly and at build time if a font didn't actually load —
+      // the whole point of this file existing is to stop share images from
+      // silently falling back to the default sans again.
+      if (!data || data.byteLength === 0) {
+        throw new Error(
+          `[ogFonts] ${spec.name} ${spec.weight} loaded as an empty buffer from ${spec.path} — the font file is missing or corrupt.`
+        );
+      }
+      return { name: spec.name, data, weight: spec.weight, style: "normal" as const };
+    })
+  );
+  return fonts;
 }

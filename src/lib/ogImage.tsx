@@ -79,20 +79,34 @@ function NightSky({ children }: { children: React.ReactNode }) {
         />
       ))}
       {GOLD_STARS.map(([x, y, s, o], i) => (
-        <div
-          key={`g-${i}`}
-          style={{
-            position: "absolute",
-            left: x,
-            top: y,
-            width: s,
-            height: s,
-            display: "flex",
-            borderRadius: 9999,
-            backgroundColor: GOLD,
-            opacity: o,
-          }}
-        />
+        <div key={`g-${i}`} style={{ position: "absolute", left: x - 6, top: y - 6, display: "flex" }}>
+          {/* Soft glow halo, centered under the solid dot */}
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: s + 12,
+              height: s + 12,
+              display: "flex",
+              borderRadius: 9999,
+              backgroundImage: `radial-gradient(circle, rgba(196,154,60,0.55) 0%, rgba(196,154,60,0) 70%)`,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: 6,
+              top: 6,
+              width: s,
+              height: s,
+              display: "flex",
+              borderRadius: 9999,
+              backgroundColor: GOLD,
+              opacity: o,
+            }}
+          />
+        </div>
       ))}
 
       {/* Faint constellation, right third of the card */}
