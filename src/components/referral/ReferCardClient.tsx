@@ -26,6 +26,12 @@ export function ReferCardClient() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [code, setCode] = useState<string | null>(null);
+  const [status, setStatus] = useState<{
+    friends_in_trial: number;
+    friends_qualified_holding: number;
+    months_earned_total: number;
+    months_unclaimed_apple: number;
+  } | null>(null);
   const [qrSrc, setQrSrc] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -43,6 +49,7 @@ export function ReferCardClient() {
     async function loadCode() {
       if (!user) {
         setCode(null);
+        setStatus(null);
         setQrSrc(null);
         return;
       }
@@ -54,19 +61,37 @@ export function ReferCardClient() {
       try {
         const token = await getFirebaseIdToken();
         if (!token) return;
-        const res = await fetch(
-          `${VELA_REFERRAL_API_URL.replace(/\/+$/, "")}/code`,
-          {
+        const apiBase = VELA_REFERRAL_API_URL.replace(/\/+$/, "");
+        const [codeRes, statusRes] = await Promise.all([
+          fetch(`${apiBase}/code`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-        if (!res.ok) {
+          }),
+          fetch(`${apiBase}/status`, {
+            method: "GET",
+            headers: { Authorization: `Bearer ${token}` },
+          }).catch(() => null),
+        ]);
+        if (!codeRes.ok) {
           throw new Error("Could not load your referral code.");
         }
-        const data = (await res.json()) as { code?: string };
+        const data = (await codeRes.json()) as { code?: string };
         if (!cancelled && data.code) {
           setCode(data.code);
+        }
+        if (!cancelled && statusRes && statusRes.ok) {
+          const s = (await statusRes.json()) as {
+            friends_in_trial?: number;
+            friends_qualified_holding?: number;
+            months_earned_total?: number;
+            months_unclaimed_apple?: number;
+          };
+          setStatus({
+            friends_in_trial: Number(s.friends_in_trial ?? 0),
+            friends_qualified_holding: Number(s.friends_qualified_holding ?? 0),
+            months_earned_total: Number(s.months_earned_total ?? 0),
+            months_unclaimed_apple: Number(s.months_unclaimed_apple ?? 0),
+          });
         }
       } catch (err) {
         if (!cancelled) {
@@ -285,19 +310,53 @@ export function ReferCardClient() {
               </div>
 
               <div className="flex flex-wrap gap-2.5 justify-center sm:justify-start pt-2 border-t border-cream/15">
-                <a
-                  href={`/api/referral/wallet/apple?code=${encodeURIComponent(code)}`}
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream hover:bg-cream/20 transition-colors"
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream/50 cursor-not-allowed"
                 >
-                  Add to Apple Wallet
-                </a>
-                <a
-                  href={`/api/referral/wallet/google?code=${encodeURIComponent(code)}`}
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream hover:bg-cream/20 transition-colors"
+                  Apple Wallet (coming soon)
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream/50 cursor-not-allowed"
                 >
-                  Add to Google Wallet
-                </a>
+                  Google Wallet (coming soon)
+                </button>
               </div>
+
+              {status ? (
+                <div
+                  className="grid grid-cols-3 gap-2 rounded-xl border border-cream/15 bg-cream/5 px-3 py-2.5 text-center"
+                  data-testid="refer-live-status"
+                >
+                  <div>
+                    <p className="font-mono text-lg font-semibold text-goldSoft">
+                      {status.friends_in_trial}
+                    </p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-cream/60">
+                      In trial
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-lg font-semibold text-cream">
+                      {status.friends_qualified_holding}
+                    </p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-cream/60">
+                      7-day hold
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-lg font-semibold text-goldSoft">
+                      {status.months_earned_total}
+                    </p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-cream/60">
+                      Months earned
+                    </p>
+                  </div>
+                </div>
+              ) : null}
 
               <p className="font-mono text-[11px] text-cream/50 break-all">
                 {joinUrl}

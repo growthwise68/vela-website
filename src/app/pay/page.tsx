@@ -45,7 +45,7 @@ export default function PayPage() {
       <FullBleed className="bg-cream pb-16 md:pb-24">
         <div className="max-w-2xl mx-auto px-6 md:px-8">
           <Suspense fallback={<PayCheckoutFallback />}>
-            <PayCheckoutClient />
+            <PayCheckoutClient showReferralCodeInput={true} />
           </Suspense>
 
           <div className="mt-6 rounded-xl border border-warmLine bg-parchment/60 px-4 py-3 text-center">

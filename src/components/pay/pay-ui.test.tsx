@@ -39,24 +39,26 @@ mock.module("@/lib/pay/config", {
 });
 
 let mockWebPurchaseUrl = "";
+const mockBuildRevenueCatCheckoutUrl = (
+  attribution: Record<string, string | undefined> = {}
+) => {
+  if (!mockWebPurchaseUrl) return "";
+  const url = new URL(mockWebPurchaseUrl);
+  if (attribution.utm_source) url.searchParams.set("utm_source", attribution.utm_source);
+  if (attribution.utm_medium) url.searchParams.set("utm_medium", attribution.utm_medium);
+  if (attribution.utm_campaign) url.searchParams.set("utm_campaign", attribution.utm_campaign);
+  if (attribution.utm_term) url.searchParams.set("utm_term", attribution.utm_term);
+  if (attribution.utm_content) {
+    url.searchParams.set("utm_content", attribution.utm_content);
+  } else if (attribution.ref) {
+    url.searchParams.set("utm_content", attribution.ref);
+  }
+  return url.toString();
+};
 mock.module("@/lib/pay/checkout-url", {
   namedExports: {
-    buildRevenueCatCheckoutUrl: (
-      attribution: Record<string, string | undefined> = {}
-    ) => {
-      if (!mockWebPurchaseUrl) return "";
-      const url = new URL(mockWebPurchaseUrl);
-      if (attribution.utm_source) url.searchParams.set("utm_source", attribution.utm_source);
-      if (attribution.utm_medium) url.searchParams.set("utm_medium", attribution.utm_medium);
-      if (attribution.utm_campaign) url.searchParams.set("utm_campaign", attribution.utm_campaign);
-      if (attribution.utm_term) url.searchParams.set("utm_term", attribution.utm_term);
-      if (attribution.utm_content) {
-        url.searchParams.set("utm_content", attribution.utm_content);
-      } else if (attribution.ref) {
-        url.searchParams.set("utm_content", attribution.ref);
-      }
-      return url.toString();
-    },
+    buildRevenueCatCheckoutUrl: mockBuildRevenueCatCheckoutUrl,
+    buildReferralCheckoutUrl: mockBuildRevenueCatCheckoutUrl,
   },
 });
 
@@ -550,6 +552,43 @@ describe("sendPaySuccessRedeemUrlFault (W5)", () => {
     });
     container.remove();
   });
+
+  it("renders 30-day referral pill, Change button, and 30-day copy when referral code is active", async () => {
+    mockWebPurchaseUrl = "https://pay.rev.cat/example/";
+    setupBrowserDom("https://velaforcrew.com/pay");
+
+    const { PayCheckoutClient } = await import(
+      `./PayCheckoutClient.tsx?ref-mode=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <PayCheckoutClient
+          siteOrigin="https://velaforcrew.com"
+          initialReferralCode="K7M9P2"
+          showReferralCodeInput={true}
+        />
+      );
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const pill = container.querySelector('[data-testid="referral-code-applied-pill"]');
+    assert.ok(pill);
+    assert.match(pill.textContent ?? "", /30-day free trial applied · Code K7M9P2/);
+    assert.ok(container.querySelector('[data-testid="referral-code-change-btn"]'));
+    assert.match(container.textContent ?? "", /30-day free trial starts/);
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
 });
 
 describe("PayCheckoutClient markup", () => {
@@ -653,6 +692,43 @@ describe("PayCheckoutClient markup", () => {
     assert.equal(parsed.searchParams.get("utm_campaign"), "phase_one");
     assert.equal(parsed.searchParams.get("utm_content"), "email1_launch");
     assert.equal(parsed.searchParams.get("utm_term"), "2026-12-07");
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it("renders 30-day referral pill, Change button, and 30-day copy when referral code is active", async () => {
+    mockWebPurchaseUrl = "https://pay.rev.cat/example/";
+    setupBrowserDom("https://velaforcrew.com/pay");
+
+    const { PayCheckoutClient } = await import(
+      `./PayCheckoutClient.tsx?ref-mode=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <PayCheckoutClient
+          siteOrigin="https://velaforcrew.com"
+          initialReferralCode="K7M9P2"
+          showReferralCodeInput={true}
+        />
+      );
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const pill = container.querySelector('[data-testid="referral-code-applied-pill"]');
+    assert.ok(pill);
+    assert.match(pill.textContent ?? "", /30-day free trial applied · Code K7M9P2/);
+    assert.ok(container.querySelector('[data-testid="referral-code-change-btn"]'));
+    assert.match(container.textContent ?? "", /30-day free trial starts/);
 
     await act(async () => {
       root.unmount();
