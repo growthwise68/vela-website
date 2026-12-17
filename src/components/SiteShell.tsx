@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { captureAttributionFromLocation } from "@/lib/pay/attribution";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 
 const mainNav = [
   { href: "/how-vela-works", label: "How it works" },
@@ -79,6 +80,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isSubscribeFlow = pathname === "/subscribe" || Boolean(pathname?.startsWith("/subscribe/"));
   const isPayFlow = pathname === "/pay" || Boolean(pathname?.startsWith("/pay/")) || isSubscribeFlow;
+  const isTrialFeedback = pathname === "/trial-feedback";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -114,6 +116,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {!isTrialFeedback && (
       <header
         inert={menuOpen || undefined}
         className="border-b border-warmLine bg-cream sticky top-0 z-20"
@@ -179,6 +182,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </header>
+      )}
 
       {/* Mobile full-screen menu */}
       {menuOpen && (
@@ -243,6 +247,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
+      {!isTrialFeedback && (
       <footer
         inert={menuOpen || undefined}
         className="w-full border-t border-warmLine bg-parchment"
@@ -262,11 +267,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <div className="md:max-w-[260px]">
               <Logo className="mb-3" />
               <p className="font-sans text-sm text-inkMid leading-relaxed mb-2">
-                VÉLA is the rest and recovery app for long-haul cabin crew.
+                VÉLA is the rest and recovery app for long-haul cabin crew and flight attendants.
               </p>
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint">
                 Built by crew, for crew.
               </p>
+              <StoreBadges size="footer" className="mt-5" />
             </div>
 
             {/* On mobile this renders as its own 3-column grid (unchanged from
@@ -296,6 +302,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+      )}
     </div>
   );
 }

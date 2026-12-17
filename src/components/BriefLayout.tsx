@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FullBleed } from "@/components/FullBleed";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 
 export type BriefStage = {
   id: string;
@@ -269,6 +270,10 @@ export function BriefLayout({
             >
               Download this brief as a PDF
             </a>
+          </div>
+
+          <div className="flex justify-center mb-10">
+            <StoreBadges />
           </div>
 
           <p className="font-sans text-sm text-cream/50 text-left max-w-2xl mx-auto">{closing.signOff}</p>

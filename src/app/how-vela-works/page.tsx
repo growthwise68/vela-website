@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FullBleed } from "@/components/FullBleed";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { Cite } from "./Cite";
 import {
   HeroRings,
@@ -12,18 +13,27 @@ import {
 } from "./illustrations";
 
 const PAGE_URL = "https://velaforcrew.com/how-vela-works";
+const PAGE_DESCRIPTION =
+  "How VÉLA estimates your body clock from your roster: the sleep science behind it, how it plans sleep, light, caffeine and meals for crew, and what it can and can't do.";
+const PAGE_IMAGE = { url: `${PAGE_URL}/opengraph-image`, width: 1200, height: 630 };
 
 export const metadata: Metadata = {
-  title: "How VÉLA Works: The Science Behind Your Body-Clock Plan",
-  description:
-    "How VÉLA estimates your body clock from your roster: the sleep science behind it, how it plans sleep, light, caffeine and meals for crew, and what it can and can't do.",
+  title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan",
+  description: PAGE_DESCRIPTION,
   alternates: { canonical: PAGE_URL },
   openGraph: {
-    title: "How VÉLA Works — The Science Behind Your Body-Clock Plan",
-    description:
-      "How VÉLA estimates your body clock from your roster: the sleep science behind it, how it plans sleep, light, caffeine and meals for crew, and what it can and can't do.",
+    title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan — VÉLA",
+    description: PAGE_DESCRIPTION,
     url: PAGE_URL,
     type: "article",
+    siteName: "VÉLA for Crew",
+    images: [PAGE_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan — VÉLA",
+    description: PAGE_DESCRIPTION,
+    images: [PAGE_IMAGE],
   },
 };
 
@@ -31,18 +41,22 @@ const sources = [
   {
     id: 1,
     text: "Borbély AA. A two process model of sleep regulation. Human Neurobiology, 1982;1:195–204.",
+    href: "https://pubmed.ncbi.nlm.nih.gov/7185792/",
   },
   {
     id: 2,
     text: "Daan S, Beersma DG, Borbély AA. Timing of human sleep: recovery process gated by a circadian pacemaker. American Journal of Physiology, 1984;246:R161–R183.",
+    href: "https://pubmed.ncbi.nlm.nih.gov/6696142/",
   },
   {
     id: 3,
     text: "Åkerstedt T, Folkard S. Validation of the S and C components of the three-process model of alertness regulation. Sleep, 1995;18(1):1–6.",
+    href: "https://pubmed.ncbi.nlm.nih.gov/7761737/",
   },
   {
     id: 4,
     text: "Borbély AA, Daan S, Wirz-Justice A, Deboer T. The two-process model of sleep regulation: a reappraisal. Journal of Sleep Research, 2016;25(2):131–143.",
+    href: "https://pubmed.ncbi.nlm.nih.gov/26762182/",
   },
   {
     id: 5,
@@ -59,11 +73,14 @@ const sources = [
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "How VÉLA Works: The Science Behind Your Body-Clock Plan",
+  headline: "How VÉLA Works: The Science Behind Your Rest and Recovery Plan",
   description:
     "How VÉLA estimates a cabin crew member's body clock from their roster, and the sleep science behind its sleep, light, caffeine and meal guidance.",
   url: PAGE_URL,
+  image: `${PAGE_URL}/opengraph-image`,
   datePublished: "2026-10-03",
+  dateModified: "2026-12-14",
+  mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   author: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   publisher: { "@type": "Organization", name: "VÉLA", url: "https://velaforcrew.com" },
   citation: sources.map((s) => ({
@@ -447,6 +464,9 @@ export default function HowVelaWorks() {
           >
             Read what 100+ crew told us →
           </Link>
+        </div>
+        <div className="max-w-3xl mx-auto px-6 md:px-8 mt-10">
+          <StoreBadges />
         </div>
       </FullBleed>
     </div>

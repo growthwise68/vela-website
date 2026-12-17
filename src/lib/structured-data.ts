@@ -1,4 +1,5 @@
 import { PRICES_USD_CENTS } from "./pricing";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "./storeLinks";
 
 const SITE = "https://velaforcrew.com";
 
@@ -7,6 +8,8 @@ export const organization = {
   name: "VÉLA",
   alternateName: ["VÉLA for Crew", "Vela for Crew", "Vela4Crew"],
   legalName: "Vela4Crew Inc.",
+  description:
+    "VÉLA is the rest and recovery app for long-haul cabin crew and flight attendants. It reads your roster and plans your sleep, light, caffeine and meals across every duty, layover and day off, so you stop starting every trip already exhausted.",
   url: SITE,
   logo: `${SITE}/vela-icon.svg`,
   address: {
@@ -17,7 +20,7 @@ export const organization = {
     postalCode: "19713",
     addressCountry: "US",
   },
-  sameAs: ["https://www.instagram.com/velaforcrew"],
+  sameAs: ["https://www.instagram.com/velaforcrew", APP_STORE_URL, GOOGLE_PLAY_URL],
 };
 
 export const mobileApplication = {
@@ -25,10 +28,12 @@ export const mobileApplication = {
   name: "VÉLA",
   alternateName: ["VÉLA for Crew", "Vela for Crew", "Vela4Crew"],
   description:
-    "VÉLA is the rest and recovery app for long-haul cabin crew. It reads your roster and plans your sleep, light and caffeine across every duty, layover and day off, so you stop starting every trip already exhausted.",
+    "VÉLA is the rest and recovery app for long-haul cabin crew and flight attendants. It reads your roster and plans your sleep, light, caffeine and meals across every duty, layover and day off, so you stop starting every trip already exhausted.",
   applicationCategory: "HealthApplication",
   operatingSystem: "iOS, Android",
   url: SITE,
+  installUrl: [APP_STORE_URL, GOOGLE_PLAY_URL],
+  downloadUrl: [APP_STORE_URL, GOOGLE_PLAY_URL],
   publisher: organization,
   offers: [
     {

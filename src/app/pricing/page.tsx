@@ -4,13 +4,31 @@ import Link from "next/link";
 import { pricingCopy } from "@/lib/pricing";
 import { mobileApplication } from "@/lib/structured-data";
 import { FullBleed } from "@/components/FullBleed";
+import { StoreBadges } from "@/components/ui/StoreBadges";
+
+const PRICING_URL = "https://velaforcrew.com/pricing";
+const PRICING_DESCRIPTION = `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Founding Crew is ${pricingCopy.foundingAnnual}/year, locked in for as long as you stay. Every plan starts with a 14-day free trial.`;
+const PRICING_IMAGE = { url: `${PRICING_URL}/opengraph-image`, width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   title: "Pricing and Free Trial",
-  description:
-    `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Founding Crew is ${pricingCopy.foundingAnnual}/year, locked in for as long as you stay. Every plan starts with a 14-day free trial.`,
+  description: PRICING_DESCRIPTION,
   alternates: {
-    canonical: "https://velaforcrew.com/pricing",
+    canonical: PRICING_URL,
+  },
+  openGraph: {
+    title: "Pricing and Free Trial — VÉLA",
+    description: PRICING_DESCRIPTION,
+    url: PRICING_URL,
+    type: "website",
+    siteName: "VÉLA for Crew",
+    images: [PRICING_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing and Free Trial — VÉLA",
+    description: PRICING_DESCRIPTION,
+    images: [PRICING_IMAGE],
   },
 };
 
@@ -205,6 +223,13 @@ export default function PricingPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 flex flex-col items-center">
+            <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mb-4">
+              Or get the app directly
+            </p>
+            <StoreBadges />
           </div>
         </div>
       </FullBleed>

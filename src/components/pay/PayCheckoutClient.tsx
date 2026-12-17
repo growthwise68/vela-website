@@ -121,6 +121,14 @@ export function PayCheckoutClient({
         ? await createAccountWithEmail(email, password)
         : await signInWithEmail(email, password);
       if (signedInUser) {
+        if (isSignUp && signedInUser.email) {
+          void fetch("/api/pay-dropoff", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: signedInUser.email }),
+            keepalive: true,
+          }).catch(() => {});
+        }
         if (activeReferralCode && VELA_REFERRAL_API_URL) {
           try {
             const idToken = await getFirebaseIdToken();

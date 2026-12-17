@@ -48,7 +48,7 @@ export default function BriefsClient() {
             VÉLA Recovery Briefs
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-light text-ink leading-tight mb-5">
-            Everything we know.
+            Everything we know.{" "}
             <br />
             Yours to keep.
           </h1>

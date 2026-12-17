@@ -2,10 +2,28 @@ import type { Metadata } from "next";
 import { FullBleed } from "@/components/FullBleed";
 import { TableOfContents } from "@/components/ui/TableOfContents";
 
+const PRIVACY_URL = "https://velaforcrew.com/privacy";
+const PRIVACY_DESCRIPTION = "How VÉLA handles information when you use our services.";
+const DEFAULT_IMAGE = { url: "https://velaforcrew.com/opengraph-image", width: 1200, height: 630 };
+
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How VÉLA handles information when you use our services.",
-  alternates: { canonical: "https://velaforcrew.com/privacy" },
+  description: PRIVACY_DESCRIPTION,
+  alternates: { canonical: PRIVACY_URL },
+  openGraph: {
+    title: "Privacy Policy — VÉLA",
+    description: PRIVACY_DESCRIPTION,
+    url: PRIVACY_URL,
+    type: "website",
+    siteName: "VÉLA for Crew",
+    images: [DEFAULT_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy — VÉLA",
+    description: PRIVACY_DESCRIPTION,
+    images: [DEFAULT_IMAGE],
+  },
 };
 
 const tocItems = [
@@ -85,6 +103,10 @@ export default function PrivacyPage() {
           the waitlist at the end of the survey, your contact details are stored in a completely
           separate record with no reference back to your survey answers. It is architecturally
           impossible for us — or anyone else — to connect your survey responses to your identity.
+        </li>
+        <li>
+          <strong>Trial feedback</strong> — if you complete a feedback survey, we store your
+          answers with your email address so we can follow up if you&rsquo;ve agreed to it.
         </li>
         <li>
           <strong>Waitlist and early access sign-ups</strong> — if you join our waitlist or

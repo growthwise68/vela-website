@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
         destination: "/survey",
         permanent: true,
       },
+      {
+        source: "/early-access",
+        destination: "/#download",
+        permanent: true,
+      },
     ];
   },
 };
