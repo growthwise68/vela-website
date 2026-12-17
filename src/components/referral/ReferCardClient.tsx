@@ -149,6 +149,8 @@ export function ReferCardClient() {
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               type="email"
+              name="email"
+              autoComplete="email"
               required
               placeholder="Email address"
               value={email}
@@ -157,6 +159,8 @@ export function ReferCardClient() {
             />
             <input
               type="password"
+              name="password"
+              autoComplete="current-password"
               required
               placeholder="Password"
               value={password}
