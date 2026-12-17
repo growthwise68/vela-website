@@ -108,6 +108,13 @@ export async function signOutFirebase(): Promise<void> {
   await signOut(auth);
 }
 
+export async function getFirebaseIdToken(): Promise<string | null> {
+  const auth = getFirebaseAuthInstance();
+  const user = auth?.currentUser;
+  if (!user) return null;
+  return await user.getIdToken();
+}
+
 export async function sendPasswordReset(email: string): Promise<void> {
   const auth = getFirebaseAuthInstance();
   if (!auth) throw new Error("Firebase Auth is not configured.");

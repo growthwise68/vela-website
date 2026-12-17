@@ -101,7 +101,7 @@ export default function SubscribePage() {
       <FullBleed className="bg-cream pb-16 md:pb-24">
         <div className="max-w-2xl mx-auto px-6 md:px-8">
           <Suspense fallback={<SubscribeCheckoutFallback />}>
-            <PayCheckoutClient />
+            <PayCheckoutClient showReferralCodeInput={true} />
           </Suspense>
         </div>
       </FullBleed>

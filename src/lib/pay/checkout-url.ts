@@ -1,4 +1,9 @@
-import { RC_WEB_PURCHASE_URL, type PayAttribution } from "./config";
+import {
+  RC_REFERRAL_WEB_PURCHASE_URL,
+  RC_WEB_PURCHASE_URL,
+  type PayAttribution,
+} from "./config";
+import { normalizeReferralCode } from "@/lib/referral/code";
 
 function setUtmIfPresent(url: URL, key: string, value?: string): void {
   const trimmed = value?.trim();
@@ -54,4 +59,23 @@ export function buildRevenueCatCheckoutUrl(
   }
 
   return url.toString();
+}
+
+/**
+ * Routes referred visitors (with a valid 6-char code) to the 30-day trial
+ * RevenueCat Web Purchase Link; otherwise falls back to standard checkout.
+ */
+export function buildReferralCheckoutUrl(
+  attribution: PayAttribution = {},
+  identity?: CheckoutIdentity
+): string {
+  const validCode = normalizeReferralCode(attribution.ref);
+  if (validCode && RC_REFERRAL_WEB_PURCHASE_URL) {
+    return buildRevenueCatCheckoutUrl(
+      { ...attribution, ref: validCode },
+      RC_REFERRAL_WEB_PURCHASE_URL,
+      identity
+    );
+  }
+  return buildRevenueCatCheckoutUrl(attribution, RC_WEB_PURCHASE_URL, identity);
 }

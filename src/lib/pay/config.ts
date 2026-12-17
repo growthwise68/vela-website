@@ -8,6 +8,15 @@ export const PAY_PAGE_PATH = "/pay";
 export const RC_WEB_PURCHASE_URL =
   process.env.NEXT_PUBLIC_RC_WEB_PURCHASE_URL?.trim() || "";
 
+/** RevenueCat Web Purchase Link for referred crew (30-day free trial). */
+export const RC_REFERRAL_WEB_PURCHASE_URL =
+  process.env.NEXT_PUBLIC_RC_REFERRAL_WEB_PURCHASE_URL?.trim() ||
+  "https://pay.rev.cat/ftulroaepgrgnadt/";
+
+/** Shared Supabase Edge Function URL for referral code + attribution API. */
+export const VELA_REFERRAL_API_URL =
+  process.env.NEXT_PUBLIC_VELA_REFERRAL_API_URL?.trim() || "";
+
 export const IOS_APP_STORE_URL =
   process.env.NEXT_PUBLIC_IOS_APP_STORE_URL?.trim() ||
   "https://apps.apple.com/app/id6790456841";

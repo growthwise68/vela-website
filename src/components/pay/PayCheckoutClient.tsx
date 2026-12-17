@@ -5,8 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
 import { buildRevenueCatCheckoutUrl } from "@/lib/pay/checkout-url";
 import {
+  RC_REFERRAL_WEB_PURCHASE_URL,
+  VELA_REFERRAL_API_URL,
+} from "@/lib/pay/config";
+import { normalizeReferralCode } from "@/lib/referral/code";
+import {
   createAccountWithEmail,
   friendlyAuthErrorMessage,
+  getFirebaseIdToken,
   isEmailAlreadyInUseError,
   isFirebaseWebAuthConfigured,
   sendPasswordReset,
@@ -18,9 +24,15 @@ import {
 
 type PayCheckoutClientProps = {
   siteOrigin?: string;
+  initialReferralCode?: string;
+  showReferralCodeInput?: boolean;
 };
 
-export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClientProps) {
+export function PayCheckoutClient({
+  siteOrigin: _siteOrigin,
+  initialReferralCode,
+  showReferralCodeInput = false,
+}: PayCheckoutClientProps) {
   const searchParams = useSearchParams();
   const firebaseEnabled = isFirebaseWebAuthConfigured();
 
@@ -34,6 +46,9 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
   const [redirecting, setRedirecting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [manualCode, setManualCode] = useState(
+    () => normalizeReferralCode(initialReferralCode) ?? ""
+  );
 
   useEffect(() => {
     if (!firebaseEnabled) {
@@ -45,21 +60,44 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
     });
   }, [firebaseEnabled]);
 
-  const attribution = usePersistedAttribution(searchParams);
+  const persistedAttribution = usePersistedAttribution(searchParams);
+  const referralMode = Boolean(initialReferralCode || showReferralCodeInput);
+
+  const activeReferralCode = useMemo(() => {
+    if (!referralMode) return null;
+    return (
+      normalizeReferralCode(manualCode) ||
+      normalizeReferralCode(initialReferralCode) ||
+      normalizeReferralCode(persistedAttribution.ref) ||
+      null
+    );
+  }, [referralMode, manualCode, initialReferralCode, persistedAttribution.ref]);
+
+  const attribution = useMemo(
+    () =>
+      activeReferralCode
+        ? { ...persistedAttribution, ref: activeReferralCode }
+        : persistedAttribution,
+    [persistedAttribution, activeReferralCode]
+  );
+
+  const targetBaseUrl = activeReferralCode
+    ? RC_REFERRAL_WEB_PURCHASE_URL
+    : undefined;
 
   const baseCheckoutUrl = useMemo(
-    () => buildRevenueCatCheckoutUrl(attribution),
-    [attribution]
+    () => buildRevenueCatCheckoutUrl(attribution, targetBaseUrl),
+    [attribution, targetBaseUrl]
   );
 
   const checkoutUrl = useMemo(() => {
     if (!baseCheckoutUrl) return "";
     if (!user) return baseCheckoutUrl;
-    return buildRevenueCatCheckoutUrl(attribution, undefined, {
+    return buildRevenueCatCheckoutUrl(attribution, targetBaseUrl, {
       appUserId: user.uid,
       email: user.email,
     });
-  }, [attribution, baseCheckoutUrl, user]);
+  }, [attribution, baseCheckoutUrl, targetBaseUrl, user]);
 
   if (!baseCheckoutUrl) {
     return (
@@ -83,7 +121,24 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
         ? await createAccountWithEmail(email, password)
         : await signInWithEmail(email, password);
       if (signedInUser) {
-        const targetUrl = buildRevenueCatCheckoutUrl(attribution, undefined, {
+        if (activeReferralCode && VELA_REFERRAL_API_URL) {
+          try {
+            const idToken = await getFirebaseIdToken();
+            if (idToken) {
+              await fetch(`${VELA_REFERRAL_API_URL.replace(/\/+$/, "")}/attribute`, {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${idToken}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ code: activeReferralCode }),
+              });
+            }
+          } catch {
+            // Best-effort attribution; never block checkout redirect.
+          }
+        }
+        const targetUrl = buildRevenueCatCheckoutUrl(attribution, targetBaseUrl, {
           appUserId: signedInUser.uid,
           email: signedInUser.email,
         });
@@ -126,6 +181,33 @@ export function PayCheckoutClient({ siteOrigin: _siteOrigin }: PayCheckoutClient
   return (
     <div className="space-y-8">
       <div className="rounded-[18px] border border-warmLine bg-parchment/50 p-6 md:p-8">
+        {activeReferralCode ? (
+          <div
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
+            data-testid="referral-code-applied-pill"
+          >
+            30-day free trial applied · Code {activeReferralCode}
+          </div>
+        ) : showReferralCodeInput ? (
+          <div className="mb-5 rounded-xl border border-warmLine bg-cream px-4 py-3">
+            <label
+              htmlFor="crew-referral-code-input"
+              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-inkMid mb-1.5"
+            >
+              Have a crew code? (Upgrades trial to 30 days free)
+            </label>
+            <input
+              id="crew-referral-code-input"
+              type="text"
+              maxLength={8}
+              placeholder="e.g. K7M9P2"
+              value={manualCode}
+              onChange={(e) => setManualCode(e.target.value.toUpperCase())}
+              className="w-full sm:w-56 rounded-lg border border-warmLine bg-parchment/40 px-3 py-1.5 font-mono text-sm uppercase tracking-[0.16em] text-ink placeholder:text-inkFaint focus:border-gold focus:outline-none"
+              data-testid="crew-referral-code-input"
+            />
+          </div>
+        ) : null}
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-inkFaint mb-2">
           {requiresSignIn ? "Step 1 · Your VÉLA login" : "Step 2 · Secure checkout"}
         </p>
