@@ -6,11 +6,14 @@ import {
   friendlyAuthErrorMessage,
   getFirebaseIdToken,
   isFirebaseWebAuthConfigured,
+  signInWithApple,
   signInWithEmail,
+  signInWithGoogle,
   signOutFirebase,
   subscribeFirebaseUser,
   type PayFirebaseUser,
 } from "@/lib/pay/firebase-auth";
+import { SocialAuthButtons } from "@/components/pay/SocialAuthButtons";
 import {
   buildJoinUrl,
   buildWhatsAppShareUrl,
@@ -129,6 +132,18 @@ export function ReferCardClient() {
     };
   }, [code]);
 
+  async function handleProviderSignIn(providerFn: () => Promise<PayFirebaseUser | null>) {
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      await providerFn();
+    } catch (err) {
+      setAuthError(friendlyAuthErrorMessage(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
   async function handleSignIn(event: React.FormEvent) {
     event.preventDefault();
     setAuthError(null);
@@ -168,8 +183,13 @@ export function ReferCardClient() {
           Sign in to get your Crew Invite pass
         </p>
         <p className="font-sans text-sm text-inkMid">
-          Use the same email and password you use in the VÉLA app.
+          Use the same login you use in the VÉLA app.
         </p>
+        <SocialAuthButtons
+          disabled={authBusy}
+          onAppleClick={() => void handleProviderSignIn(signInWithApple)}
+          onGoogleClick={() => void handleProviderSignIn(signInWithGoogle)}
+        />
         <form onSubmit={handleSignIn} className="space-y-3">
           <div className="grid sm:grid-cols-2 gap-3">
             <input
