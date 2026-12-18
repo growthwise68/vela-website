@@ -161,6 +161,8 @@ const FIREBASE_AUTH_ERROR_MESSAGES: Record<string, string> = {
     "This sign-in method is not enabled yet. Please use Email below.",
   "auth/too-many-requests":
     "Too many attempts. Please wait a minute and try again.",
+  "auth/account-exists-with-different-credential":
+    "An account already exists with this email using another sign-in method. Please sign in with your original method.",
 };
 
 export function friendlyAuthErrorMessage(err: unknown): string {

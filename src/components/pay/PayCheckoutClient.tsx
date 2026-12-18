@@ -13,11 +13,14 @@ import {
   isEmailAlreadyInUseError,
   isFirebaseWebAuthConfigured,
   sendPasswordReset,
+  signInWithApple,
   signInWithEmail,
+  signInWithGoogle,
   signOutFirebase,
   subscribeFirebaseUser,
   type PayFirebaseUser,
 } from "@/lib/pay/firebase-auth";
+import { SocialAuthButtons } from "@/components/pay/SocialAuthButtons";
 
 type PayCheckoutClientProps = {
   siteOrigin?: string;
@@ -138,6 +141,45 @@ export function PayCheckoutClient({
     );
   }
 
+  async function completePostSignIn(
+    signedInUser: PayFirebaseUser,
+    trackDropoff: boolean
+  ) {
+    if (trackDropoff && signedInUser.email) {
+      void fetch("/api/pay-dropoff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: signedInUser.email }),
+        keepalive: true,
+      }).catch(() => {});
+    }
+    await attributeReferralIfNeeded();
+    const targetUrl = buildReferralCheckoutUrl(attribution, {
+      appUserId: signedInUser.uid,
+      email: signedInUser.email,
+    });
+    if (targetUrl) {
+      setRedirecting(true);
+      window.location.assign(targetUrl);
+    }
+  }
+
+  async function handleProviderSignIn(providerFn: () => Promise<PayFirebaseUser | null>) {
+    setResetNotice(null);
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      const signedInUser = await providerFn();
+      if (signedInUser) {
+        await completePostSignIn(signedInUser, false);
+      }
+    } catch (err) {
+      setAuthError(friendlyAuthErrorMessage(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
   async function handleEmailSubmit(event: React.FormEvent) {
     event.preventDefault();
     setResetNotice(null);
@@ -152,23 +194,7 @@ export function PayCheckoutClient({
         ? await createAccountWithEmail(email, password)
         : await signInWithEmail(email, password);
       if (signedInUser) {
-        if (isSignUp && signedInUser.email) {
-          void fetch("/api/pay-dropoff", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: signedInUser.email }),
-            keepalive: true,
-          }).catch(() => {});
-        }
-        await attributeReferralIfNeeded();
-        const targetUrl = buildReferralCheckoutUrl(attribution, {
-          appUserId: signedInUser.uid,
-          email: signedInUser.email,
-        });
-        if (targetUrl) {
-          setRedirecting(true);
-          window.location.assign(targetUrl);
-        }
+        await completePostSignIn(signedInUser, isSignUp);
       }
     } catch (err) {
       if (isSignUp && isEmailAlreadyInUseError(err)) {
@@ -257,9 +283,15 @@ export function PayCheckoutClient({
           <div className="space-y-5" data-testid="pay-auth-gate">
             <p className="font-sans text-sm text-inkMid leading-relaxed">
               {isSignUp
-                ? "Create your VÉLA email and password — you'll use these same details to sign in on the app."
-                : "Sign in with your VÉLA email and password to continue to checkout."}
+                ? "Create your VÉLA account — you'll use this same login in the app."
+                : "Sign in to your VÉLA account to continue to checkout."}
             </p>
+
+            <SocialAuthButtons
+              disabled={authBusy || redirecting || !authReady}
+              onAppleClick={() => void handleProviderSignIn(signInWithApple)}
+              onGoogleClick={() => void handleProviderSignIn(signInWithGoogle)}
+            />
 
             <form onSubmit={handleEmailSubmit} className="space-y-3">
               <div className="grid sm:grid-cols-2 gap-3">
