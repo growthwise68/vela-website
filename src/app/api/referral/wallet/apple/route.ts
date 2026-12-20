@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { PKPass } from "passkit-generator";
 import {
@@ -7,6 +5,7 @@ import {
   normalizeReferralCode,
   WALLET_CONFIG,
 } from "@/lib/referral/code";
+import { WALLET_ASSETS } from "./wallet-assets";
 
 export const runtime = "nodejs";
 
@@ -44,14 +43,6 @@ export async function GET(req: NextRequest) {
   const joinUrl = buildJoinUrl(code);
 
   try {
-    const walletAssetsDir = path.join(process.cwd(), "public", "wallet");
-    const [icon, icon2x, logo, logo2x] = await Promise.all([
-      readFile(path.join(walletAssetsDir, "icon.png")),
-      readFile(path.join(walletAssetsDir, "icon@2x.png")),
-      readFile(path.join(walletAssetsDir, "logo.png")),
-      readFile(path.join(walletAssetsDir, "logo@2x.png")),
-    ]);
-
     const passJson = {
       formatVersion: 1,
       passTypeIdentifier,
@@ -99,10 +90,10 @@ export async function GET(req: NextRequest) {
     const pass = new PKPass(
       {
         "pass.json": Buffer.from(JSON.stringify(passJson)),
-        "icon.png": icon,
-        "icon@2x.png": icon2x,
-        "logo.png": logo,
-        "logo@2x.png": logo2x,
+        "icon.png": WALLET_ASSETS.icon,
+        "icon@2x.png": WALLET_ASSETS.icon2x,
+        "logo.png": WALLET_ASSETS.logo,
+        "logo@2x.png": WALLET_ASSETS.logo2x,
       },
       {
         wwdr,
