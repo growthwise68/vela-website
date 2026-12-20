@@ -330,13 +330,12 @@ export function ReferCardClient() {
               </div>
 
               <div className="flex flex-wrap gap-2.5 justify-center sm:justify-start pt-2 border-t border-cream/15">
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream/50 cursor-not-allowed"
+                <a
+                  href={`/api/referral/wallet/apple?code=${encodeURIComponent(code)}`}
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/15 border border-cream/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream hover:bg-cream/25 transition-colors"
                 >
-                  Apple Wallet (coming soon)
-                </button>
+                  Add to Apple Wallet
+                </a>
                 <button
                   type="button"
                   disabled
