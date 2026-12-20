@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PaySuccessActions } from "@/components/pay/PaySuccessActions";
+import { APP_STORE_APP_ID } from "@/lib/storeLinks";
 
 export const metadata: Metadata = {
   title: "Welcome to VÉLA Core",
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
     canonical: "https://velaforcrew.com/pay/success",
   },
   robots: { index: false, follow: false },
+  other: {
+    "apple-itunes-app": `app-id=${APP_STORE_APP_ID}`,
+  },
 };
 
 function PaySuccessActionsFallback() {
