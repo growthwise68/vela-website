@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteShell } from "@/components/SiteShell";
 import { SITE_URL } from "@/lib/site";
-import { APP_STORE_APP_ID } from "@/lib/storeLinks";
 import "./globals.css";
 
 // Self-hosted (not next/font/google): Vercel's build runner intermittently
@@ -52,9 +51,6 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
-  },
-  other: {
-    "apple-itunes-app": `app-id=${APP_STORE_APP_ID}`,
   },
 };
 
