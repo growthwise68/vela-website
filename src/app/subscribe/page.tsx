@@ -3,6 +3,12 @@ import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
 import { pricingCopy } from "@/lib/pricing";
+import { isFoundingCrewActive, FOUNDING_CLOSES } from "@/lib/foundingCrew";
+
+// Founding Crew closes 31 January 2027 — the hero copy and rate box below
+// switch off on their own after that, so this needs to re-check the date
+// at least daily rather than only on the next deploy.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Subscribe — VÉLA Core",
@@ -23,12 +29,14 @@ function SubscribeCheckoutFallback() {
 }
 
 export default function SubscribePage() {
+  const foundingActive = isFoundingCrewActive();
+
   return (
     <div className="w-full">
       <FullBleed className="pt-12 md:pt-20 pb-8 md:pb-10">
         <div className="max-w-2xl mx-auto px-6 md:px-8">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-3">
-            Founding Crew · Limited offer
+            {foundingActive ? `Founding Crew rate closes ${FOUNDING_CLOSES}` : "Start your free trial"}
           </p>
           <h1 className="font-display text-4xl md:text-5xl font-light text-ink mb-4 leading-tight border-b-2 border-gold pb-4">
             Your roster, planned around your body clock.
@@ -47,8 +55,14 @@ export default function SubscribePage() {
               </p>
             </div>
             <p className="font-sans text-sm md:text-base font-medium text-inkMid leading-relaxed">
-              Start with 14 days free at our Founding Crew rate ({pricingCopy.foundingAnnual}/year
-              vs. {pricingCopy.annual}) &mdash; zero charge until you decide to stay.
+              {foundingActive ? (
+                <>
+                  Start with 14 days free at our Founding Crew rate ({pricingCopy.foundingAnnual}/year
+                  vs. {pricingCopy.annual}) &mdash; zero charge until you decide to stay.
+                </>
+              ) : (
+                <>Start with 14 days free &mdash; zero charge until you decide to stay.</>
+              )}
             </p>
           </div>
 
@@ -75,22 +89,29 @@ export default function SubscribePage() {
           <div className="mt-6 rounded-2xl border border-warmLine bg-night px-5 py-4 text-cream">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-goldSoft">
-                Founding Crew rate
+                {foundingActive ? "Founding Crew rate" : "VÉLA Core"}
               </p>
               <p className="font-mono text-xs text-cream/80">
                 14-day free trial · Cancel anytime
               </p>
             </div>
-            <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
-              <strong className="font-semibold text-goldSoft">
-                {pricingCopy.foundingAnnual}/year
-              </strong>{" "}
-              <span className="line-through text-cream/50">{pricingCopy.annual}/year</span>{" "}
-              <span className="text-cream/85">
-                (save {pricingCopy.foundingSavingVsAnnual}/yr · locked in while subscribed), or{" "}
-                {pricingCopy.monthly}/month.
-              </span>
-            </p>
+            {foundingActive ? (
+              <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
+                <strong className="font-semibold text-goldSoft">
+                  {pricingCopy.foundingAnnual}/year
+                </strong>{" "}
+                <span className="line-through text-cream/50">{pricingCopy.annual}/year</span>{" "}
+                <span className="text-cream/85">
+                  (save {pricingCopy.foundingSavingVsAnnual}/yr · locked in while subscribed), or{" "}
+                  {pricingCopy.monthly}/month.
+                </span>
+              </p>
+            ) : (
+              <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
+                <strong className="font-semibold text-goldSoft">{pricingCopy.annual}/year</strong>{" "}
+                <span className="text-cream/85">or {pricingCopy.monthly}/month.</span>
+              </p>
+            )}
             <p className="mt-1.5 font-sans text-xs text-cream/70">
               Available now on iPhone (App Store) and Android (Google Play).
             </p>

@@ -6,7 +6,8 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import { organization, mobileApplication } from "@/lib/structured-data";
+import { organization, getMobileApplication } from "@/lib/structured-data";
+import { FOUNDING_CLOSES } from "@/lib/foundingCrew";
 import { FullBleed } from "@/components/FullBleed";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { PhoneFrame } from "@/components/home/PhoneFrame";
@@ -159,7 +160,11 @@ const glanceFacts: { icon: () => React.ReactElement; label: string; value: React
   { icon: GlancePhoneIcon, label: "Available on", value: "iPhone & Android" },
 ];
 
-export default function HomePageClient() {
+export default function HomePageClient({ foundingActive }: { foundingActive: boolean }) {
+  const costAnswer = foundingActive
+    ? `VÉLA Core is ${pricingCopy.monthly} a month or ${pricingCopy.annual} a year. Until ${FOUNDING_CLOSES}, Founding Crew members get the annual plan for ${pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.`
+    : `VÉLA Core is ${pricingCopy.monthly} a month or ${pricingCopy.annual} a year. All plans include a 14-day free trial.`;
+
   return (
     <div className="w-full">
       <script
@@ -167,7 +172,7 @@ export default function HomePageClient() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
             { "@context": "https://schema.org", ...organization },
-            { "@context": "https://schema.org", ...mobileApplication },
+            { "@context": "https://schema.org", ...getMobileApplication(foundingActive) },
           ]),
         }}
       />
@@ -509,7 +514,7 @@ export default function HomePageClient() {
                 { "@type": "Question", name: "Is VÉLA medical advice?", acceptedAnswer: { "@type": "Answer", text: "No. VÉLA gives personal planning insights based on your roster. It isn't medical advice and doesn't replace your airline's fatigue-management requirements." } },
                 { "@type": "Question", name: "Can my airline see my data?", acceptedAnswer: { "@type": "Answer", text: "No. VÉLA is independent and not affiliated with any airline. You only enter dates and flight numbers, and your data stays private to your account." } },
                 { "@type": "Question", name: "Why is flying east harder than flying west?", acceptedAnswer: { "@type": "Answer", text: "Your body clock naturally runs slightly longer than 24 hours, so it finds it easier to stay up later (flying west) than to go to sleep earlier (flying east). Eastbound trips ask your body to shift in the direction it resists most." } },
-                { "@type": "Question", name: "How much does VÉLA cost?", acceptedAnswer: { "@type": "Answer", text: `VÉLA Core is ${pricingCopy.monthly} a month or ${pricingCopy.annual} a year. Founding Crew members get the annual plan for ${pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.` } },
+                { "@type": "Question", name: "How much does VÉLA cost?", acceptedAnswer: { "@type": "Answer", text: costAnswer } },
                 { "@type": "Question", name: "Where can I download VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is available now on the App Store for iPhone and on Google Play for Android. Every plan starts with a 14-day free trial." } },
               ],
             }),
@@ -559,7 +564,11 @@ export default function HomePageClient() {
               },
               {
                 q: "How much does VÉLA cost?",
-                a: <><Link href="/pricing" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">VÉLA Core</Link> is {pricingCopy.monthly} a month or {pricingCopy.annual} a year. Founding Crew members get the annual plan for {pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.</>,
+                a: foundingActive ? (
+                  <><Link href="/pricing" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">VÉLA Core</Link> is {pricingCopy.monthly} a month or {pricingCopy.annual} a year. Until {FOUNDING_CLOSES}, Founding Crew members get the annual plan for {pricingCopy.foundingAnnual} a year, locked in for as long as they stay subscribed. All plans include a 14-day free trial.</>
+                ) : (
+                  <><Link href="/pricing" className="text-gold underline underline-offset-2 hover:text-goldSoft hover:opacity-100 transition-colors">VÉLA Core</Link> is {pricingCopy.monthly} a month or {pricingCopy.annual} a year. All plans include a 14-day free trial.</>
+                ),
               },
               {
                 q: "Where can I download VÉLA?",

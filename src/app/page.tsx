@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import HomePageClient from "./HomePageClient";
+import { isFoundingCrewActive } from "@/lib/foundingCrew";
+
+// Founding Crew closes 31 January 2027 — the homepage FAQ's cost answer
+// switches off on its own after that, so this needs to re-check the date
+// at least daily rather than only on the next deploy.
+export const revalidate = 3600;
 
 const SITE = "https://velaforcrew.com";
 
@@ -30,5 +36,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomePageClient />;
+  return <HomePageClient foundingActive={isFoundingCrewActive()} />;
 }
