@@ -1,6 +1,10 @@
 // Single source of truth for the Founding Crew closing date — change this
 // one date to change every "closes 31 January 2027" mention on the site.
 export const FOUNDING_CLOSES = "31 January 2027";
+// Short form for tight spaces only (the /pricing plan badge) — every other
+// mention (the "Join by…" line, the FAQ, meta description, JSON-LD,
+// llms.txt) uses the full FOUNDING_CLOSES above.
+export const FOUNDING_CLOSES_SHORT = "31 Jan";
 // ISO form for structured data (Offer.priceValidUntil).
 export const FOUNDING_CLOSES_ISO = "2027-01-31";
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pricingCopy } from "@/lib/pricing";
 import { getMobileApplication } from "@/lib/structured-data";
-import { isFoundingCrewActive, FOUNDING_CLOSES } from "@/lib/foundingCrew";
+import { isFoundingCrewActive, FOUNDING_CLOSES, FOUNDING_CLOSES_SHORT } from "@/lib/foundingCrew";
 import { FullBleed } from "@/components/FullBleed";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 
@@ -82,7 +82,7 @@ const plans: Plan[] = [
   {
     id: "founding",
     label: "Founding Crew — Annual",
-    tag: `Founding rate · closes ${FOUNDING_CLOSES}`,
+    tag: `Founding rate · closes ${FOUNDING_CLOSES_SHORT}`,
     price: pricingCopy.foundingAnnual,
     strikePrice: pricingCopy.annual,
     period: "/ year",
