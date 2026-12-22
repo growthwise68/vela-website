@@ -336,13 +336,14 @@ export function ReferCardClient() {
                 >
                   Add to Apple Wallet
                 </a>
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream/50 cursor-not-allowed"
+                <a
+                  href={`/api/referral/wallet/google?code=${encodeURIComponent(code)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cream/15 border border-cream/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-cream hover:bg-cream/25 transition-colors"
                 >
-                  Google Wallet (coming soon)
-                </button>
+                  Add to Google Wallet
+                </a>
               </div>
 
               {status ? (
