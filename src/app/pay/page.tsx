@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
+import { isFoundingCrewActive, FOUNDING_CLOSES } from "@/lib/foundingCrew";
+
+// Founding Crew closes 31 January 2027 — the eyebrow and rate line below
+// switch off on their own after that, so this needs to re-check the date
+// at least daily rather than only on the next deploy.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Phase One — VÉLA Core",
@@ -22,19 +28,32 @@ function PayCheckoutFallback() {
 }
 
 export default function PayPage() {
+  const foundingActive = isFoundingCrewActive();
+
   return (
     <div className="w-full">
       <FullBleed className="pt-8 md:pt-14 pb-5 md:pb-6">
         <div className="max-w-2xl mx-auto px-6 md:px-8">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-2">
-            PHASE ONE · FOUNDING CREW
+            {foundingActive ? `PHASE ONE · FOUNDING CREW CLOSES ${FOUNDING_CLOSES.toUpperCase()}` : "PHASE ONE · VÉLA CORE"}
           </p>
           <h1 className="font-display text-3xl md:text-5xl font-light text-ink mb-3 leading-tight border-b-2 border-gold pb-3">
             Stop losing your days off to your roster.
           </h1>
           <p className="font-sans text-sm md:text-base text-inkMid leading-relaxed">
             Show up sharp on the jumpseat — and actually have energy for your life when you land.{" "}
-            <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due today), then lock in our Founding Crew rate ($99.99/yr, save $50/yr) or $14.99/mo. Cancel anytime.
+            {foundingActive ? (
+              <>
+                <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due
+                today), then lock in our Founding Crew rate ($99.99/yr, save $50/yr) or $14.99/mo.
+                Cancel anytime.
+              </>
+            ) : (
+              <>
+                <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due
+                today), then $149.99/yr or $14.99/mo. Cancel anytime.
+              </>
+            )}
           </p>
           <p className="mt-2 font-mono text-xs text-inkMid">
             iPhone (App Store) &amp; Android (Google Play)

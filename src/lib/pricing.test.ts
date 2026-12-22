@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PRICES_USD_CENTS, pricingCopy } from "./pricing";
-import { mobileApplication } from "./structured-data";
+import { getMobileApplication } from "./structured-data";
 
 describe("website USD pricing", () => {
   it("keeps the approved monthly, annual, and founding prices", () => {
@@ -27,10 +27,15 @@ describe("website USD pricing", () => {
   });
 
   it("keeps structured offers and the public text summary aligned", () => {
-    assert.deepEqual(mobileApplication.offers.map(({ price }) => price), [
+    const withFounding = getMobileApplication(true);
+    assert.deepEqual(withFounding.offers.map(({ price }) => price), [
       "14.99", "149.99", "99.99",
     ]);
-    assert.ok(mobileApplication.offers.every(({ priceCurrency }) => priceCurrency === "USD"));
+    assert.ok(withFounding.offers.every(({ priceCurrency }) => priceCurrency === "USD"));
+
+    const withoutFounding = getMobileApplication(false);
+    assert.deepEqual(withoutFounding.offers.map(({ price }) => price), ["14.99", "149.99"]);
+
     const summary = readFileSync("public/llms.txt", "utf8");
     assert.ok(summary.includes(`${pricingCopy.monthly}/month or ${pricingCopy.annual}/year`));
     assert.ok(summary.includes(`${pricingCopy.foundingAnnual}/year`));

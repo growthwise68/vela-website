@@ -2,35 +2,49 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pricingCopy } from "@/lib/pricing";
-import { mobileApplication } from "@/lib/structured-data";
+import { getMobileApplication } from "@/lib/structured-data";
+import { isFoundingCrewActive, FOUNDING_CLOSES } from "@/lib/foundingCrew";
 import { FullBleed } from "@/components/FullBleed";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 
+// Founding Crew closes 31 January 2027 — the plan card and copy below
+// switch off on their own after that, so this needs to re-check the date
+// at least daily rather than only on the next deploy.
+export const revalidate = 3600;
+
 const PRICING_URL = "https://velaforcrew.com/pricing";
-const PRICING_DESCRIPTION = `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Founding Crew is ${pricingCopy.foundingAnnual}/year, locked in for as long as you stay. Every plan starts with a 14-day free trial.`;
 const PRICING_IMAGE = { url: `${PRICING_URL}/opengraph-image`, width: 1200, height: 630 };
 
-export const metadata: Metadata = {
-  title: "Pricing and Free Trial",
-  description: PRICING_DESCRIPTION,
-  alternates: {
-    canonical: PRICING_URL,
-  },
-  openGraph: {
-    title: "Pricing and Free Trial — VÉLA",
-    description: PRICING_DESCRIPTION,
-    url: PRICING_URL,
-    type: "website",
-    siteName: "VÉLA for Crew",
-    images: [PRICING_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Pricing and Free Trial — VÉLA",
-    description: PRICING_DESCRIPTION,
-    images: [PRICING_IMAGE],
-  },
-};
+function pricingDescription(foundingActive: boolean) {
+  return foundingActive
+    ? `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Until ${FOUNDING_CLOSES}, Founding Crew is ${pricingCopy.foundingAnnual}/year, locked in for as long as you stay. Every plan starts with a 14-day free trial.`
+    : `VÉLA Core is ${pricingCopy.monthly}/month or ${pricingCopy.annual}/year. Every plan starts with a 14-day free trial.`;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const description = pricingDescription(isFoundingCrewActive());
+  return {
+    title: "Pricing and Free Trial",
+    description,
+    alternates: {
+      canonical: PRICING_URL,
+    },
+    openGraph: {
+      title: "Pricing and Free Trial — VÉLA",
+      description,
+      url: PRICING_URL,
+      type: "website",
+      siteName: "VÉLA for Crew",
+      images: [PRICING_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Pricing and Free Trial — VÉLA",
+      description,
+      images: [PRICING_IMAGE],
+    },
+  };
+}
 
 type Plan = {
   id: string;
@@ -68,12 +82,12 @@ const plans: Plan[] = [
   {
     id: "founding",
     label: "Founding Crew — Annual",
-    tag: "Founding rate · ends at launch",
+    tag: `Founding rate · closes ${FOUNDING_CLOSES}`,
     price: pricingCopy.foundingAnnual,
     strikePrice: pricingCopy.annual,
     period: "/ year",
     sub: `${pricingCopy.foundingMonthlyEquivalent}/month, billed yearly`,
-    note: "Locked in for as long as you stay subscribed.",
+    note: `Join by ${FOUNDING_CLOSES} to lock in ${pricingCopy.foundingAnnual}/year for as long as you stay subscribed.`,
     pill: "14 days free",
     features: [
       "Everything in Core Annual",
@@ -103,12 +117,15 @@ const plans: Plan[] = [
 ];
 
 export default function PricingPage() {
+  const foundingActive = isFoundingCrewActive();
+  const activePlans = foundingActive ? plans : plans.filter((p) => p.id !== "founding");
+
   return (
     <div className="w-full">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({ "@context": "https://schema.org", ...mobileApplication }),
+          __html: JSON.stringify({ "@context": "https://schema.org", ...getMobileApplication(foundingActive) }),
         }}
       />
 
@@ -122,7 +139,10 @@ export default function PricingPage() {
             Pricing
           </h1>
           <p className="font-sans text-base md:text-lg text-inkMid leading-relaxed max-w-2xl">
-            One plan, three ways to pay. Every VÉLA subscription includes full roster integration
+            {foundingActive
+              ? "One plan, three ways to pay. "
+              : "One plan, two ways to pay. "}
+            Every VÉLA subscription includes full roster integration
             and personalised sleep, light, caffeine and meal guidance for your schedule.
           </p>
         </div>
@@ -131,8 +151,12 @@ export default function PricingPage() {
       {/* PLAN CARDS */}
       <FullBleed className="bg-cream pb-16 md:pb-24">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 md:items-stretch">
-            {plans.map((plan) => (
+          <div
+            className={`grid grid-cols-1 gap-5 md:gap-6 md:items-stretch ${
+              foundingActive ? "md:grid-cols-3" : "md:grid-cols-2 max-w-3xl mx-auto"
+            }`}
+          >
+            {activePlans.map((plan) => (
               <div key={plan.id} className={`${plan.order} h-full`}>
                 <div
                   className={`h-full flex flex-col rounded-[18px] ${
