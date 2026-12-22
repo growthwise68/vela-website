@@ -166,7 +166,7 @@ export default function PricingPage() {
                   }`}
                 >
                   {plan.tag ? (
-                    <span className="self-start mb-4 inline-block max-w-full whitespace-normal break-words rounded-full bg-gold px-3 py-1 font-mono text-[11px] md:text-xs uppercase tracking-[0.03em] md:tracking-[0.04em] text-ink font-semibold">
+                    <span className="self-start mb-4 inline-block max-w-full whitespace-normal break-words rounded-full bg-gold px-2 xl:px-3 py-1 font-mono text-[10px] xl:text-xs uppercase tracking-[0.01em] xl:tracking-[0.04em] text-ink font-semibold">
                       {plan.tag}
                     </span>
                   ) : (
