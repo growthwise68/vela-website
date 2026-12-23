@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateCommissionCents,
+  estimateTrialCommissionCents,
   formatAnonymizedSubscriberId,
   formatPlanLabel,
   formatUsdCents,
@@ -152,5 +153,61 @@ describe("creator commission ledger math", () => {
     assert.equal(formatPlanLabel("vela_core_monthly"), "Core Monthly");
     assert.equal(formatPlanLabel("custom_tier_pro"), "Custom Tier Pro");
     assert.equal(formatPlanLabel(null), null);
+  });
+
+  it("estimates trial pipeline commission and excludes converted trials", () => {
+    assert.equal(estimateTrialCommissionCents("Founding Annual", 0.25), 2382); // round(9999 * 0.953) * 0.25
+    assert.equal(estimateTrialCommissionCents("Core Annual", 0.25), 3574); // round(14999 * 0.953) * 0.25
+    assert.equal(estimateTrialCommissionCents("Core Monthly", 0.25), 357); // round(1499 * 0.953) * 0.25
+    assert.equal(estimateTrialCommissionCents("Unknown Plan", 0.25), null);
+
+    const events: CreatorLedgerEvent[] = [
+      {
+        id: "t-open",
+        creator_code: "ALEX",
+        event_type: "TRIAL_STARTED",
+        subscriber_id: "uid_open",
+        gross_cents: 0,
+        net_cents: 0,
+        commission_rate: 0.25,
+        commission_cents: 0,
+        occurred_at: "2026-06-10T00:00:00Z",
+        available_at: "2026-06-10T00:00:00Z",
+        note: "Founding Annual",
+      },
+      {
+        id: "t-conv",
+        creator_code: "ALEX",
+        event_type: "TRIAL_STARTED",
+        subscriber_id: "uid_converted",
+        gross_cents: 0,
+        net_cents: 0,
+        commission_rate: 0.25,
+        commission_cents: 0,
+        occurred_at: "2026-05-01T00:00:00Z",
+        available_at: "2026-05-01T00:00:00Z",
+        note: "Founding Annual",
+      },
+      {
+        id: "p-conv",
+        creator_code: "ALEX",
+        event_type: "INITIAL_PURCHASE",
+        subscriber_id: "uid_converted",
+        gross_cents: 9999,
+        net_cents: 9529,
+        commission_rate: 0.25,
+        commission_cents: 2382,
+        occurred_at: "2026-06-01T00:00:00Z",
+        available_at: "2026-07-01T00:00:00Z",
+        note: "Founding Annual",
+      },
+    ];
+
+    const summary = summarizeCreatorLedger(events, {
+      now: new Date("2026-06-15T00:00:00Z"),
+    });
+    assert.equal(summary.trialStarts, 2);
+    assert.equal(summary.paidSubscribers, 1);
+    assert.equal(summary.pipelineCommissionCents, 2382);
   });
 });

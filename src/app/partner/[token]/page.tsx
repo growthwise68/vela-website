@@ -3,12 +3,11 @@ import { notFound } from "next/navigation";
 import { FullBleed } from "@/components/FullBleed";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
-  formatAnonymizedSubscriberId,
   formatUsdCents,
-  getLedgerEventStatus,
   summarizeCreatorLedger,
   type CreatorLedgerEvent,
 } from "@/lib/pay/creator-ledger";
+import { PartnerActivityTable } from "@/components/pay/PartnerActivityTable";
 
 export const dynamic = "force-dynamic";
 
@@ -172,7 +171,9 @@ export default async function PartnerDashboardPage({
                 {formatUsdCents(summary.pendingBufferCents)}
               </p>
               <p className="mt-1 font-sans text-xs text-inkMid">
-                Clears after refund window
+                {summary.pipelineCommissionCents > 0
+                  ? `Est. trial pipeline: ${formatUsdCents(summary.pipelineCommissionCents)}`
+                  : "Clears after refund window"}
               </p>
             </div>
 
@@ -193,79 +194,12 @@ export default async function PartnerDashboardPage({
 
       <FullBleed className="bg-cream pb-16 md:pb-24">
         <div className="max-w-4xl mx-auto px-6 md:px-8">
-          <h2 className="font-display text-2xl text-ink mb-4">Activity</h2>
-          {events.length === 0 ? (
-            <div className="rounded-xl border border-warmLine bg-parchment/40 p-6 font-sans text-sm text-inkMid">
-              No paid conversions yet. Share{" "}
-              <strong className="font-mono text-xs text-ink">{shareUrl}</strong>{" "}
-              — every verified payment, renewal, and payout will appear here
-              automatically.
-            </div>
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-warmLine bg-parchment/40">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-warmLine font-mono text-[11px] uppercase tracking-[0.12em] text-inkFaint">
-                    <th className="py-3 px-4">Date</th>
-                    <th className="py-3 px-4">Subscriber</th>
-                    <th className="py-3 px-4">Type</th>
-                    <th className="py-3 px-4 text-right">Net Revenue</th>
-                    <th className="py-3 px-4 text-right">Commission</th>
-                    <th className="py-3 px-4 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="font-sans text-sm text-ink divide-y divide-warmLine/60">
-                  {events.map((event) => {
-                    const status = getLedgerEventStatus(event, now);
-                    return (
-                      <tr key={event.id}>
-                        <td className="py-3 px-4 whitespace-nowrap text-inkMid">
-                          {formatDate(event.occurred_at)}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-inkMid">
-                          {event.event_type === "PAYOUT"
-                            ? "—"
-                            : formatAnonymizedSubscriberId(event.subscriber_id)}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <div>{EVENT_LABELS[event.event_type] ?? event.event_type}</div>
-                          {event.note ? (
-                            <div className="font-mono text-[11px] text-inkFaint">
-                              {event.note}
-                            </div>
-                          ) : null}
-                        </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap text-inkMid">
-                          {event.event_type === "PAYOUT" ||
-                          event.event_type === "TRIAL_STARTED"
-                            ? "—"
-                            : formatUsdCents(event.net_cents)}
-                        </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
-                          {event.event_type === "TRIAL_STARTED"
-                            ? "—"
-                            : formatUsdCents(event.commission_cents)}
-                        </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.08em]">
-                          <span
-                            className={
-                              status === "Paid"
-                                ? "text-inkFaint"
-                                : status === "Ready"
-                                  ? "text-gold font-semibold"
-                                  : "text-inkMid"
-                            }
-                          >
-                            {status}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <h2 className="font-display text-2xl text-ink mb-4">Pipeline &amp; History</h2>
+          <PartnerActivityTable
+            events={events}
+            shareUrl={shareUrl}
+            nowIso={now.toISOString()}
+          />
         </div>
       </FullBleed>
     </div>

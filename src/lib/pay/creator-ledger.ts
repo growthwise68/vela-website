@@ -1,3 +1,7 @@
+import { PRICES_USD_CENTS } from "@/lib/pricing";
+
+export const DEFAULT_WEB_TAKEHOME = 0.953; // After 4.7% Stripe + card fees
+
 export type CreatorLedgerEventType =
   | "TRIAL_STARTED"
   | "INITIAL_PURCHASE"
@@ -29,6 +33,7 @@ export type CreatorLedgerSummary = {
   refunds: number;
   lifetimeEarnedCents: number;
   pendingBufferCents: number;
+  pipelineCommissionCents: number;
   readyForPayoutCents: number;
   paidOutCents: number;
   meetsMinimumPayout: boolean;
@@ -96,6 +101,36 @@ export function getLedgerEventStatus(
   return "Pending";
 }
 
+export function estimatePlanGrossCents(
+  planOrProductId?: string | null
+): number | null {
+  const lower = planOrProductId?.trim().toLowerCase() ?? "";
+  if (!lower) return null;
+  if (lower.includes("founding")) return PRICES_USD_CENTS.foundingAnnual;
+  if (lower.includes("annual") || lower.includes("year")) {
+    return PRICES_USD_CENTS.annual;
+  }
+  if (lower.includes("month")) return PRICES_USD_CENTS.monthly;
+  return null;
+}
+
+export function estimatePlanNetCents(
+  planOrProductId?: string | null
+): number | null {
+  const gross = estimatePlanGrossCents(planOrProductId);
+  if (gross === null) return null;
+  return Math.round(gross * DEFAULT_WEB_TAKEHOME);
+}
+
+export function estimateTrialCommissionCents(
+  planOrProductId: string | null | undefined,
+  commissionRate: number
+): number | null {
+  const net = estimatePlanNetCents(planOrProductId);
+  if (net === null) return null;
+  return calculateCommissionCents(net, commissionRate);
+}
+
 export function summarizeCreatorLedger(
   events: readonly CreatorLedgerEvent[],
   options: { now?: Date; minPayoutCents?: number } = {}
@@ -103,18 +138,35 @@ export function summarizeCreatorLedger(
   const now = options.now ?? new Date();
   const minPayoutCents = options.minPayoutCents ?? 5000;
 
+  // Track subscribers who have already converted so active trials aren't double-counted.
+  const convertedSubscribers = new Set<string>();
+  for (const event of events) {
+    if (event.event_type === "INITIAL_PURCHASE" && event.subscriber_id?.trim()) {
+      convertedSubscribers.add(event.subscriber_id.trim());
+    }
+  }
+
   let trialStarts = 0;
   let paidSubscribers = 0;
   let renewals = 0;
   let refunds = 0;
   let lifetimeEarnedCents = 0;
   let pendingBufferCents = 0;
+  let pipelineCommissionCents = 0;
   let readyForPayoutCents = 0;
   let paidOutCents = 0;
 
   for (const event of events) {
     if (event.event_type === "TRIAL_STARTED") {
       trialStarts += 1;
+      const subId = event.subscriber_id?.trim();
+      if (!subId || !convertedSubscribers.has(subId)) {
+        const est = estimateTrialCommissionCents(
+          event.note,
+          Number(event.commission_rate)
+        );
+        if (est !== null) pipelineCommissionCents += est;
+      }
       continue;
     }
     if (event.event_type === "PAYOUT") {
@@ -151,6 +203,7 @@ export function summarizeCreatorLedger(
     refunds,
     lifetimeEarnedCents,
     pendingBufferCents,
+    pipelineCommissionCents,
     readyForPayoutCents,
     paidOutCents,
     meetsMinimumPayout,

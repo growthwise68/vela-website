@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { normalizeCreatorCode } from "@/lib/pay/creators";
 import {
+  DEFAULT_WEB_TAKEHOME,
   calculateCommissionCents,
   formatPlanLabel,
   isWithinPayoutWindow,
@@ -22,8 +23,6 @@ type RcEvent = {
   event_timestamp_ms?: number;
   subscriber_attributes?: Record<string, { value?: string } | undefined>;
 };
-
-const DEFAULT_WEB_TAKEHOME = 0.953; // After 4.7% Stripe + card fees
 
 function extractCreatorCode(event: RcEvent): string | null {
   const attrs = event.subscriber_attributes ?? {};
