@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FullBleed } from "@/components/FullBleed";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
+  formatAnonymizedSubscriberId,
   formatUsdCents,
   getLedgerEventStatus,
   summarizeCreatorLedger,
@@ -21,6 +22,7 @@ type PartnerDashboardProps = {
 };
 
 const EVENT_LABELS: Record<CreatorLedgerEvent["event_type"], string> = {
+  TRIAL_STARTED: "Trial started",
   INITIAL_PURCHASE: "New subscriber",
   RENEWAL: "Renewal",
   REFUND: "Refund reversal",
@@ -76,7 +78,7 @@ export default async function PartnerDashboardPage({
   const { data: rawEvents } = await supabase
     .from("creator_ledger_events")
     .select(
-      "id, creator_code, event_type, gross_cents, net_cents, commission_rate, commission_cents, occurred_at, available_at, paid_at, note"
+      "id, creator_code, event_type, subscriber_id, gross_cents, net_cents, commission_rate, commission_cents, occurred_at, available_at, paid_at, note"
     )
     .eq("creator_code", creator.code)
     .order("occurred_at", { ascending: false });
@@ -143,6 +145,7 @@ export default async function PartnerDashboardPage({
                 {summary.paidSubscribers}
               </p>
               <p className="mt-1 font-sans text-xs text-inkMid">
+                {summary.trialStarts} trial{summary.trialStarts === 1 ? "" : "s"} &middot;{" "}
                 {summary.renewals} renewal{summary.renewals === 1 ? "" : "s"}
               </p>
             </div>
@@ -204,6 +207,7 @@ export default async function PartnerDashboardPage({
                 <thead>
                   <tr className="border-b border-warmLine font-mono text-[11px] uppercase tracking-[0.12em] text-inkFaint">
                     <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-4">Subscriber</th>
                     <th className="py-3 px-4">Type</th>
                     <th className="py-3 px-4 text-right">Net Revenue</th>
                     <th className="py-3 px-4 text-right">Commission</th>
@@ -218,16 +222,24 @@ export default async function PartnerDashboardPage({
                         <td className="py-3 px-4 whitespace-nowrap text-inkMid">
                           {formatDate(event.occurred_at)}
                         </td>
+                        <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-inkMid">
+                          {event.event_type === "PAYOUT"
+                            ? "—"
+                            : formatAnonymizedSubscriberId(event.subscriber_id)}
+                        </td>
                         <td className="py-3 px-4 whitespace-nowrap">
                           {EVENT_LABELS[event.event_type] ?? event.event_type}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap text-inkMid">
-                          {event.event_type === "PAYOUT"
+                          {event.event_type === "PAYOUT" ||
+                          event.event_type === "TRIAL_STARTED"
                             ? "—"
                             : formatUsdCents(event.net_cents)}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
-                          {formatUsdCents(event.commission_cents)}
+                          {event.event_type === "TRIAL_STARTED"
+                            ? "—"
+                            : formatUsdCents(event.commission_cents)}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.08em]">
                           <span

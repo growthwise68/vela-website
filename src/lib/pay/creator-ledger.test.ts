@@ -2,7 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateCommissionCents,
+  formatAnonymizedSubscriberId,
   formatUsdCents,
+  getLedgerEventStatus,
   isWithinPayoutWindow,
   summarizeCreatorLedger,
   type CreatorLedgerEvent,
@@ -108,5 +110,38 @@ describe("creator commission ledger math", () => {
     assert.equal(formatUsdCents(2425), "$24.25");
     assert.equal(formatUsdCents(0), "$0.00");
     assert.equal(formatUsdCents(-2425), "-$24.25");
+  });
+
+  it("tracks Day-1 TRIAL_STARTED without inflating paid count or earnings", () => {
+    const trialEvent: CreatorLedgerEvent = {
+      id: "t1",
+      creator_code: "ALEX",
+      event_type: "TRIAL_STARTED",
+      subscriber_id: "firebase_uid_123",
+      gross_cents: 0,
+      net_cents: 0,
+      commission_rate: 0.25,
+      commission_cents: 0,
+      occurred_at: "2026-06-10T00:00:00Z",
+      available_at: "2026-06-10T00:00:00Z",
+    };
+
+    const summary = summarizeCreatorLedger([trialEvent]);
+    assert.equal(summary.trialStarts, 1);
+    assert.equal(summary.paidSubscribers, 0);
+    assert.equal(summary.lifetimeEarnedCents, 0);
+    assert.equal(getLedgerEventStatus(trialEvent), "Trial");
+  });
+
+  it("produces stable anonymized Crew # labels without exposing raw IDs", () => {
+    const first = formatAnonymizedSubscriberId("firebase_uid_abc");
+    const second = formatAnonymizedSubscriberId("firebase_uid_abc");
+    const other = formatAnonymizedSubscriberId("firebase_uid_xyz");
+
+    assert.match(first, /^Crew #[0-9a-f]{6}$/);
+    assert.equal(first, second);
+    assert.notEqual(first, other);
+    assert.equal(formatAnonymizedSubscriberId(null), "—");
+    assert.equal(formatAnonymizedSubscriberId("   "), "—");
   });
 });

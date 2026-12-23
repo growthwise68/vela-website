@@ -14,6 +14,7 @@ type RcEvent = {
   original_app_user_id?: string;
   price?: number;
   price_in_purchased_currency?: number;
+  period_type?: string;
   takehome_percentage?: number;
   purchased_at_ms?: number;
   event_timestamp_ms?: number;
@@ -35,7 +36,11 @@ function extractCreatorCode(event: RcEvent): string | null {
 function mapEventType(event: RcEvent): CreatorLedgerEventType | null {
   const type = (event.type ?? "").toUpperCase();
   const price = typeof event.price === "number" ? event.price : 0;
+  const periodType = (event.period_type ?? "").toUpperCase();
 
+  if (type === "INITIAL_PURCHASE" && (price === 0 || periodType === "TRIAL")) {
+    return "TRIAL_STARTED";
+  }
   if (type === "INITIAL_PURCHASE" && price > 0) return "INITIAL_PURCHASE";
   if (type === "RENEWAL" && price > 0) return "RENEWAL";
   if (type === "REFUND") return "REFUND";
@@ -133,8 +138,12 @@ export async function POST(request: Request) {
   }
 
   const rawPrice = typeof event.price === "number" ? event.price : 0;
-  const signedPrice =
-    mappedType === "REFUND" ? -Math.abs(rawPrice) : Math.abs(rawPrice);
+  const isTrial = mappedType === "TRIAL_STARTED";
+  const signedPrice = isTrial
+    ? 0
+    : mappedType === "REFUND"
+      ? -Math.abs(rawPrice)
+      : Math.abs(rawPrice);
   const takehome =
     typeof event.takehome_percentage === "number" &&
     event.takehome_percentage > 0 &&
@@ -145,10 +154,12 @@ export async function POST(request: Request) {
   const grossCents = Math.round(signedPrice * 100);
   const netCents = Math.round(grossCents * takehome);
   const commissionRate = Number(creator.commission_rate);
-  const commissionCents = calculateCommissionCents(netCents, commissionRate);
+  const commissionCents = isTrial
+    ? 0
+    : calculateCommissionCents(netCents, commissionRate);
 
   const availableAt = new Date(occurredAt.getTime());
-  if (mappedType !== "REFUND") {
+  if (mappedType !== "REFUND" && !isTrial) {
     availableAt.setUTCDate(
       availableAt.getUTCDate() + Number(creator.refund_buffer_days)
     );

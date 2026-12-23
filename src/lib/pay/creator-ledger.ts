@@ -1,4 +1,5 @@
 export type CreatorLedgerEventType =
+  | "TRIAL_STARTED"
   | "INITIAL_PURCHASE"
   | "RENEWAL"
   | "REFUND"
@@ -22,6 +23,7 @@ export type CreatorLedgerEvent = {
 };
 
 export type CreatorLedgerSummary = {
+  trialStarts: number;
   paidSubscribers: number;
   renewals: number;
   refunds: number;
@@ -61,10 +63,29 @@ export function isWithinPayoutWindow(
   return eventAt.getTime() <= cutoff.getTime();
 }
 
+export function formatAnonymizedSubscriberId(
+  subscriberId?: string | null
+): string {
+  const trimmed = subscriberId?.trim();
+  if (!trimmed) return "—";
+  // Deterministic 32-bit FNV-1a hash so creators see a stable label per person
+  // without exposing real UIDs, emails, or names.
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < trimmed.length; i++) {
+    hash ^= trimmed.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  const hex = (hash >>> 0).toString(16).padStart(8, "0").slice(0, 6);
+  return `Crew #${hex}`;
+}
+
 export function getLedgerEventStatus(
   event: Pick<CreatorLedgerEvent, "event_type" | "available_at" | "paid_at">,
   now: Date = new Date()
-): "Paid" | "Ready" | "Pending" {
+): "Trial" | "Paid" | "Ready" | "Pending" {
+  if (event.event_type === "TRIAL_STARTED") {
+    return "Trial";
+  }
   if (event.event_type === "PAYOUT" || Boolean(event.paid_at)) {
     return "Paid";
   }
@@ -82,6 +103,7 @@ export function summarizeCreatorLedger(
   const now = options.now ?? new Date();
   const minPayoutCents = options.minPayoutCents ?? 5000;
 
+  let trialStarts = 0;
   let paidSubscribers = 0;
   let renewals = 0;
   let refunds = 0;
@@ -91,6 +113,10 @@ export function summarizeCreatorLedger(
   let paidOutCents = 0;
 
   for (const event of events) {
+    if (event.event_type === "TRIAL_STARTED") {
+      trialStarts += 1;
+      continue;
+    }
     if (event.event_type === "PAYOUT") {
       paidOutCents += Math.abs(event.commission_cents);
       continue;
@@ -119,6 +145,7 @@ export function summarizeCreatorLedger(
   const amountToMinimumCents = Math.max(0, minPayoutCents - readyForPayoutCents);
 
   return {
+    trialStarts,
     paidSubscribers,
     renewals,
     refunds,
