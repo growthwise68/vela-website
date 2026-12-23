@@ -44,10 +44,15 @@ export default async function PartnerDashboardPage({
   const { token } = await params;
   const supabase = getSupabaseAdmin();
   if (!supabase || !token?.trim()) {
+    console.error("[partner-dashboard] missing admin client or token", {
+      hasSupabase: Boolean(supabase),
+      hasUrl: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()),
+      hasServiceKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
+    });
     notFound();
   }
 
-  const { data: creator } = await supabase
+  const { data: creator, error: creatorError } = await supabase
     .from("creators")
     .select(
       "code, display_name, commission_rate, payout_window_months, refund_buffer_days, min_payout_cents, active"
@@ -55,7 +60,16 @@ export default async function PartnerDashboardPage({
     .eq("dashboard_token", token.trim())
     .maybeSingle();
 
+  if (creatorError) {
+    console.error("[partner-dashboard] creator query failed", {
+      code: creatorError.code,
+      message: creatorError.message,
+    });
+    notFound();
+  }
+
   if (!creator) {
+    console.error("[partner-dashboard] no creator matched dashboard_token");
     notFound();
   }
 
