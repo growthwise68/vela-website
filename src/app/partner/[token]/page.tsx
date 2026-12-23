@@ -144,7 +144,7 @@ export default async function PartnerDashboardPage({
                 {summary.paidSubscribers}
               </p>
               <p className="mt-1 font-sans text-xs text-inkMid">
-                {summary.trialStarts} trial{summary.trialStarts === 1 ? "" : "s"} &middot;{" "}
+                {summary.activeTrials} active trial{summary.activeTrials === 1 ? "" : "s"} &middot;{" "}
                 {summary.renewals} renewal{summary.renewals === 1 ? "" : "s"}
               </p>
             </div>
@@ -171,9 +171,7 @@ export default async function PartnerDashboardPage({
                 {formatUsdCents(summary.pendingBufferCents)}
               </p>
               <p className="mt-1 font-sans text-xs text-inkMid">
-                {summary.pipelineCommissionCents > 0
-                  ? `Est. trial pipeline: ${formatUsdCents(summary.pipelineCommissionCents)}`
-                  : "Clears after refund window"}
+                Clears after refund window
               </p>
             </div>
 

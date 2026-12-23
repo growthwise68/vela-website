@@ -46,6 +46,9 @@ function mapEventType(event: RcEvent): CreatorLedgerEventType | null {
   if (type === "RENEWAL" && price > 0) return "RENEWAL";
   if (type === "REFUND") return "REFUND";
   if (type === "CANCELLATION" && price < 0) return "REFUND";
+  if (type === "CANCELLATION" && (price === 0 || periodType === "TRIAL")) {
+    return "TRIAL_CANCELED";
+  }
   return null;
 }
 
@@ -139,7 +142,8 @@ export async function POST(request: Request) {
   }
 
   const rawPrice = typeof event.price === "number" ? event.price : 0;
-  const isTrial = mappedType === "TRIAL_STARTED";
+  const isTrial =
+    mappedType === "TRIAL_STARTED" || mappedType === "TRIAL_CANCELED";
   const signedPrice = isTrial
     ? 0
     : mappedType === "REFUND"

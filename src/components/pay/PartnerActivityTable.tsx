@@ -2,19 +2,18 @@
 
 import { useMemo, useState } from "react";
 import {
-  estimatePlanNetCents,
-  estimateTrialCommissionCents,
   formatAnonymizedSubscriberId,
   formatUsdCents,
   getLedgerEventStatus,
   type CreatorLedgerEvent,
 } from "@/lib/pay/creator-ledger";
 
-type FilterTab = "all" | "Trial" | "Pending" | "Ready" | "Paid";
+type FilterTab = "all" | "Pending" | "Ready" | "Paid";
 type SortOption = "newest" | "oldest" | "highest" | "subscriber";
 
 const EVENT_LABELS: Record<CreatorLedgerEvent["event_type"], string> = {
   TRIAL_STARTED: "Trial started",
+  TRIAL_CANCELED: "Trial canceled",
   INITIAL_PURCHASE: "New subscriber",
   RENEWAL: "Renewal",
   REFUND: "Refund reversal",
@@ -49,46 +48,32 @@ export function PartnerActivityTable({
 
   const now = useMemo(() => new Date(nowIso), [nowIso]);
 
+  // Only show real paid/financial events as individual rows.
   const enriched = useMemo(
     () =>
-      events.map((event) => {
-        const status = getLedgerEventStatus(event, now);
-        const subscriberLabel =
-          event.event_type === "PAYOUT"
-            ? "—"
-            : formatAnonymizedSubscriberId(event.subscriber_id);
-        const estNetCents =
-          event.event_type === "TRIAL_STARTED"
-            ? estimatePlanNetCents(event.note)
-            : null;
-        const estCommissionCents =
-          event.event_type === "TRIAL_STARTED"
-            ? estimateTrialCommissionCents(
-                event.note,
-                Number(event.commission_rate)
-              )
-            : null;
-        const sortCommissionCents =
-          event.event_type === "TRIAL_STARTED"
-            ? estCommissionCents ?? 0
-            : event.commission_cents;
-
-        return {
-          event,
-          status,
-          subscriberLabel,
-          estNetCents,
-          estCommissionCents,
-          sortCommissionCents,
-        };
-      }),
+      events
+        .filter(
+          (e) =>
+            e.event_type !== "TRIAL_STARTED" &&
+            e.event_type !== "TRIAL_CANCELED"
+        )
+        .map((event) => {
+          const status = getLedgerEventStatus(event, now) as Exclude<
+            FilterTab,
+            "all"
+          >;
+          const subscriberLabel =
+            event.event_type === "PAYOUT"
+              ? "—"
+              : formatAnonymizedSubscriberId(event.subscriber_id);
+          return { event, status, subscriberLabel };
+        }),
     [events, now]
   );
 
   const counts = useMemo(() => {
     const c: Record<FilterTab, number> = {
       all: enriched.length,
-      Trial: 0,
       Pending: 0,
       Ready: 0,
       Paid: 0,
@@ -121,7 +106,7 @@ export function PartnerActivityTable({
         );
       }
       if (sort === "highest") {
-        return b.sortCommissionCents - a.sortCommissionCents;
+        return b.event.commission_cents - a.event.commission_cents;
       }
       if (sort === "subscriber") {
         return a.subscriberLabel.localeCompare(b.subscriberLabel);
@@ -133,12 +118,12 @@ export function PartnerActivityTable({
     });
   }, [enriched, filter, search, sort]);
 
-  if (events.length === 0) {
+  if (enriched.length === 0) {
     return (
       <div className="rounded-xl border border-warmLine bg-parchment/40 p-6 font-sans text-sm text-inkMid">
         No paid conversions yet. Share{" "}
         <strong className="font-mono text-xs text-ink">{shareUrl}</strong> —
-        every verified trial, payment, renewal, and payout will appear here
+        verified payments, renewals, refunds, and payouts will appear here
         automatically.
       </div>
     );
@@ -146,7 +131,6 @@ export function PartnerActivityTable({
 
   const tabs: { id: FilterTab; label: string }[] = [
     { id: "all", label: "All" },
-    { id: "Trial", label: "Trials" },
     { id: "Pending", label: "Pending" },
     { id: "Ready", label: "Ready" },
     { id: "Paid", label: "Paid History" },
@@ -155,7 +139,11 @@ export function PartnerActivityTable({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter activity">
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filter activity"
+        >
           {tabs.map((tab) => {
             const active = filter === tab.id;
             return (
@@ -218,69 +206,47 @@ export function PartnerActivityTable({
               </tr>
             </thead>
             <tbody className="font-sans text-sm text-ink divide-y divide-warmLine/60">
-              {visibleRows.map(
-                ({
-                  event,
-                  status,
-                  subscriberLabel,
-                  estNetCents,
-                  estCommissionCents,
-                }) => (
-                  <tr key={event.id}>
-                    <td className="py-3 px-4 whitespace-nowrap text-inkMid">
-                      {formatDate(event.occurred_at)}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-inkMid">
-                      {subscriberLabel}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <div>
-                        {EVENT_LABELS[event.event_type] ?? event.event_type}
+              {visibleRows.map(({ event, status, subscriberLabel }) => (
+                <tr key={event.id}>
+                  <td className="py-3 px-4 whitespace-nowrap text-inkMid">
+                    {formatDate(event.occurred_at)}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-inkMid">
+                    {subscriberLabel}
+                  </td>
+                  <td className="py-3 px-4 whitespace-nowrap">
+                    <div>
+                      {EVENT_LABELS[event.event_type] ?? event.event_type}
+                    </div>
+                    {event.note ? (
+                      <div className="font-mono text-[11px] text-inkFaint">
+                        {event.note}
                       </div>
-                      {event.note ? (
-                        <div className="font-mono text-[11px] text-inkFaint">
-                          {event.note}
-                        </div>
-                      ) : null}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap text-inkMid">
-                      {event.event_type === "PAYOUT"
-                        ? "—"
-                        : event.event_type === "TRIAL_STARTED"
-                          ? estNetCents !== null
-                            ? `Est. ${formatUsdCents(estNetCents)}`
-                            : "—"
-                          : formatUsdCents(event.net_cents)}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
-                      {event.event_type === "TRIAL_STARTED" ? (
-                        estCommissionCents !== null ? (
-                          <span className="font-normal text-inkMid">
-                            Est. {formatUsdCents(estCommissionCents)}
-                          </span>
-                        ) : (
-                          "—"
-                        )
-                      ) : (
-                        formatUsdCents(event.commission_cents)
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.08em]">
-                      <span
-                        className={
-                          status === "Paid"
-                            ? "text-inkFaint"
-                            : status === "Ready"
-                              ? "text-gold font-semibold"
-                              : "text-inkMid"
-                        }
-                      >
-                        {status}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              )}
+                    ) : null}
+                  </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap text-inkMid">
+                    {event.event_type === "PAYOUT"
+                      ? "—"
+                      : formatUsdCents(event.net_cents)}
+                  </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
+                    {formatUsdCents(event.commission_cents)}
+                  </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.08em]">
+                    <span
+                      className={
+                        status === "Paid"
+                          ? "text-inkFaint"
+                          : status === "Ready"
+                            ? "text-gold font-semibold"
+                            : "text-inkMid"
+                      }
+                    >
+                      {status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
