@@ -1,0 +1,144 @@
+export type CreatorLedgerEventType =
+  | "INITIAL_PURCHASE"
+  | "RENEWAL"
+  | "REFUND"
+  | "PAYOUT"
+  | "ADJUSTMENT";
+
+export type CreatorLedgerEvent = {
+  id: string;
+  creator_code: string;
+  rc_event_id?: string | null;
+  event_type: CreatorLedgerEventType;
+  subscriber_id?: string | null;
+  gross_cents: number;
+  net_cents: number;
+  commission_rate: number;
+  commission_cents: number;
+  occurred_at: string;
+  available_at: string;
+  paid_at?: string | null;
+  note?: string | null;
+};
+
+export type CreatorLedgerSummary = {
+  paidSubscribers: number;
+  renewals: number;
+  refunds: number;
+  lifetimeEarnedCents: number;
+  pendingBufferCents: number;
+  readyForPayoutCents: number;
+  paidOutCents: number;
+  meetsMinimumPayout: boolean;
+  amountToMinimumCents: number;
+};
+
+export function calculateCommissionCents(
+  netCents: number,
+  commissionRate: number
+): number {
+  if (!Number.isFinite(netCents) || !Number.isFinite(commissionRate)) {
+    return 0;
+  }
+  return Math.round(netCents * commissionRate);
+}
+
+export function isWithinPayoutWindow(
+  firstPurchaseAt: Date,
+  eventAt: Date,
+  windowMonths: number
+): boolean {
+  if (
+    !Number.isFinite(firstPurchaseAt.getTime()) ||
+    !Number.isFinite(eventAt.getTime()) ||
+    !Number.isFinite(windowMonths) ||
+    windowMonths <= 0
+  ) {
+    return false;
+  }
+  const cutoff = new Date(firstPurchaseAt.getTime());
+  cutoff.setUTCMonth(cutoff.getUTCMonth() + windowMonths);
+  return eventAt.getTime() <= cutoff.getTime();
+}
+
+export function getLedgerEventStatus(
+  event: Pick<CreatorLedgerEvent, "event_type" | "available_at" | "paid_at">,
+  now: Date = new Date()
+): "Paid" | "Ready" | "Pending" {
+  if (event.event_type === "PAYOUT" || Boolean(event.paid_at)) {
+    return "Paid";
+  }
+  const availableTime = new Date(event.available_at).getTime();
+  if (Number.isFinite(availableTime) && availableTime <= now.getTime()) {
+    return "Ready";
+  }
+  return "Pending";
+}
+
+export function summarizeCreatorLedger(
+  events: readonly CreatorLedgerEvent[],
+  options: { now?: Date; minPayoutCents?: number } = {}
+): CreatorLedgerSummary {
+  const now = options.now ?? new Date();
+  const minPayoutCents = options.minPayoutCents ?? 5000;
+
+  let paidSubscribers = 0;
+  let renewals = 0;
+  let refunds = 0;
+  let lifetimeEarnedCents = 0;
+  let pendingBufferCents = 0;
+  let readyForPayoutCents = 0;
+  let paidOutCents = 0;
+
+  for (const event of events) {
+    if (event.event_type === "PAYOUT") {
+      paidOutCents += Math.abs(event.commission_cents);
+      continue;
+    }
+
+    if (event.event_type === "INITIAL_PURCHASE") paidSubscribers += 1;
+    if (event.event_type === "RENEWAL") renewals += 1;
+    if (event.event_type === "REFUND") refunds += 1;
+
+    lifetimeEarnedCents += event.commission_cents;
+
+    if (event.paid_at) {
+      continue;
+    }
+
+    const status = getLedgerEventStatus(event, now);
+    if (status === "Ready") {
+      readyForPayoutCents += event.commission_cents;
+    } else {
+      pendingBufferCents += event.commission_cents;
+    }
+  }
+
+  // Never display negative ready balance due to a refund exceeding cleared earnings
+  const meetsMinimumPayout = readyForPayoutCents >= minPayoutCents;
+  const amountToMinimumCents = Math.max(0, minPayoutCents - readyForPayoutCents);
+
+  return {
+    paidSubscribers,
+    renewals,
+    refunds,
+    lifetimeEarnedCents,
+    pendingBufferCents,
+    readyForPayoutCents,
+    paidOutCents,
+    meetsMinimumPayout,
+    amountToMinimumCents,
+  };
+}
+
+export function formatUsdCents(cents: number): string {
+  const negative = cents < 0;
+  const abs = Math.abs(cents) / 100;
+  const formatted = abs.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return negative ? `-${formatted}` : formatted;
+}

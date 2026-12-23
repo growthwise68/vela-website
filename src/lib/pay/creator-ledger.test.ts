@@ -1,0 +1,112 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  calculateCommissionCents,
+  formatUsdCents,
+  isWithinPayoutWindow,
+  summarizeCreatorLedger,
+  type CreatorLedgerEvent,
+} from "./creator-ledger";
+
+describe("creator commission ledger math", () => {
+  it("applies each creator's negotiated rate to net revenue and reversals", () => {
+    assert.equal(calculateCommissionCents(9700, 0.2), 1940);
+    assert.equal(calculateCommissionCents(9700, 0.25), 2425);
+    assert.equal(calculateCommissionCents(9700, 0.3), 2910);
+    assert.equal(calculateCommissionCents(-9700, 0.25), -2425);
+  });
+
+  it("enforces the 12-month payout window cutoff", () => {
+    const start = new Date("2026-01-15T00:00:00Z");
+    const month11 = new Date("2026-12-15T00:00:00Z");
+    const exact12 = new Date("2027-01-15T00:00:00Z");
+    const month13 = new Date("2027-02-15T00:00:00Z");
+
+    assert.equal(isWithinPayoutWindow(start, month11, 12), true);
+    assert.equal(isWithinPayoutWindow(start, exact12, 12), true);
+    assert.equal(isWithinPayoutWindow(start, month13, 12), false);
+  });
+
+  it("splits pending 30-day buffer vs ready balance and tracks $50 minimum", () => {
+    const now = new Date("2026-06-15T00:00:00Z");
+    const events: CreatorLedgerEvent[] = [
+      {
+        id: "1",
+        creator_code: "ALEX",
+        event_type: "INITIAL_PURCHASE",
+        gross_cents: 9999,
+        net_cents: 9700,
+        commission_rate: 0.25,
+        commission_cents: 2425,
+        occurred_at: "2026-04-01T00:00:00Z",
+        available_at: "2026-05-01T00:00:00Z", // ready
+        paid_at: null,
+      },
+      {
+        id: "2",
+        creator_code: "ALEX",
+        event_type: "RENEWAL",
+        gross_cents: 9999,
+        net_cents: 9700,
+        commission_rate: 0.25,
+        commission_cents: 2425,
+        occurred_at: "2026-04-10T00:00:00Z",
+        available_at: "2026-05-10T00:00:00Z", // ready
+        paid_at: null,
+      },
+      {
+        id: "3",
+        creator_code: "ALEX",
+        event_type: "INITIAL_PURCHASE",
+        gross_cents: 9999,
+        net_cents: 9700,
+        commission_rate: 0.25,
+        commission_cents: 2425,
+        occurred_at: "2026-06-01T00:00:00Z",
+        available_at: "2026-07-01T00:00:00Z", // pending buffer
+        paid_at: null,
+      },
+      {
+        id: "4",
+        creator_code: "ALEX",
+        event_type: "REFUND",
+        gross_cents: -9999,
+        net_cents: -9700,
+        commission_rate: 0.25,
+        commission_cents: -2425,
+        occurred_at: "2026-06-05T00:00:00Z",
+        available_at: "2026-06-05T00:00:00Z", // immediately reduces ready
+        paid_at: null,
+      },
+      {
+        id: "5",
+        creator_code: "ALEX",
+        event_type: "PAYOUT",
+        gross_cents: 0,
+        net_cents: 0,
+        commission_rate: 0.25,
+        commission_cents: -5000,
+        occurred_at: "2026-05-15T00:00:00Z",
+        available_at: "2026-05-15T00:00:00Z",
+        paid_at: "2026-05-15T00:00:00Z",
+      },
+    ];
+
+    const summary = summarizeCreatorLedger(events, { now, minPayoutCents: 5000 });
+    assert.equal(summary.paidSubscribers, 2);
+    assert.equal(summary.renewals, 1);
+    assert.equal(summary.refunds, 1);
+    assert.equal(summary.readyForPayoutCents, 2425); // 2425 + 2425 - 2425
+    assert.equal(summary.pendingBufferCents, 2425);
+    assert.equal(summary.lifetimeEarnedCents, 4850);
+    assert.equal(summary.paidOutCents, 5000);
+    assert.equal(summary.meetsMinimumPayout, false);
+    assert.equal(summary.amountToMinimumCents, 2575);
+  });
+
+  it("formats USD cents cleanly including negatives", () => {
+    assert.equal(formatUsdCents(2425), "$24.25");
+    assert.equal(formatUsdCents(0), "$0.00");
+    assert.equal(formatUsdCents(-2425), "-$24.25");
+  });
+});
