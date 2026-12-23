@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Window } from "happy-dom";
 import {
   ATTRIBUTION_STORAGE_KEY,
+  ATTRIBUTION_TTL_MS,
   captureAttributionFromLocation,
   pickAttributionFromSearchParams,
   attributionToQuery,
@@ -129,5 +130,33 @@ describe("sessionStorage attribution persistence", () => {
     const win = setBrowserUrl("https://velaforcrew.com/pay");
     win.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, "{not-json");
     assert.deepEqual(readStoredAttribution(), {});
+  });
+
+  it("persists attribution in localStorage for 30 days and clears it after expiry", () => {
+    const win = setBrowserUrl("https://velaforcrew.com/p/foundingexample?ref=FOUNDINGEXAMPLE");
+    captureAttributionFromLocation(win.location.search);
+
+    const raw = win.localStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+    assert.ok(raw, "expected attribution to be stored in localStorage");
+    const parsed = JSON.parse(raw) as { attribution: { ref?: string }; expiresAt: number };
+    assert.equal(parsed.attribution.ref, "FOUNDINGEXAMPLE");
+    assert.ok(parsed.expiresAt > Date.now() + ATTRIBUTION_TTL_MS - 60_000);
+
+    // Simulate expiry past 30 days
+    win.localStorage.setItem(
+      ATTRIBUTION_STORAGE_KEY,
+      JSON.stringify({ attribution: { ref: "FOUNDINGEXAMPLE" }, expiresAt: Date.now() - 1000 })
+    );
+    assert.deepEqual(readStoredAttribution(), {});
+    assert.equal(win.localStorage.getItem(ATTRIBUTION_STORAGE_KEY), null);
+  });
+
+  it("keeps reading legacy un-enveloped sessionStorage values", () => {
+    const win = setBrowserUrl("https://velaforcrew.com/pay");
+    win.sessionStorage.setItem(
+      ATTRIBUTION_STORAGE_KEY,
+      JSON.stringify({ ref: "K7M9P2" })
+    );
+    assert.deepEqual(readStoredAttribution(), { ref: "K7M9P2" });
   });
 });

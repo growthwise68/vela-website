@@ -57,8 +57,10 @@ export default function SubscribePage() {
             <p className="font-sans text-sm md:text-base font-medium text-inkMid leading-relaxed">
               {foundingActive ? (
                 <>
-                  Start with 14 days free at our Founding Crew rate ({pricingCopy.foundingAnnual}/year
-                  vs. {pricingCopy.annual}) &mdash; zero charge until you decide to stay.
+                  Start with 14 days free at our Founding Crew rate (
+                  {pricingCopy.foundingMonthlyEquivalent}/month, billed yearly at{" "}
+                  {pricingCopy.foundingAnnual}/yr vs. {pricingCopy.annual}/yr) &mdash; zero charge
+                  until you decide to stay.
                 </>
               ) : (
                 <>Start with 14 days free &mdash; zero charge until you decide to stay.</>
@@ -86,33 +88,34 @@ export default function SubscribePage() {
             ))}
           </ol>
 
-          <div className="mt-6 rounded-2xl border border-warmLine bg-night px-5 py-4 text-cream">
+          <div className="mt-6 rounded-2xl border border-warmLine bg-night px-5 py-5 text-cream">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-goldSoft">
                 {foundingActive ? "Founding Crew rate" : "VÉLA Core"}
               </p>
-              <p className="font-mono text-xs text-cream/80">
-                14-day free trial · Cancel anytime
-              </p>
+              <p className="font-mono text-xs text-cream/80">Cancel anytime</p>
             </div>
+            <p className="mt-2 font-display text-2xl md:text-3xl font-normal text-goldSoft leading-snug">
+              14 days free &mdash; $0 due today
+            </p>
             {foundingActive ? (
-              <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
-                <strong className="font-semibold text-goldSoft">
-                  {pricingCopy.foundingAnnual}/year
+              <p className="mt-2 font-sans text-sm text-cream/80 leading-relaxed">
+                Then{" "}
+                <strong className="font-semibold text-cream">
+                  {pricingCopy.foundingMonthlyEquivalent}/month
                 </strong>{" "}
-                <span className="line-through text-cream/50">{pricingCopy.annual}/year</span>{" "}
-                <span className="text-cream/85">
-                  (save {pricingCopy.foundingSavingVsAnnual}/yr · locked in while subscribed), or{" "}
-                  {pricingCopy.monthly}/month.
-                </span>
+                (billed yearly at {pricingCopy.foundingAnnual}/yr vs.{" "}
+                <span className="line-through text-cream/45">{pricingCopy.annual}/yr</span>{" "}
+                &middot; locked in while subscribed), or {pricingCopy.monthly}/month.
               </p>
             ) : (
-              <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
-                <strong className="font-semibold text-goldSoft">{pricingCopy.annual}/year</strong>{" "}
-                <span className="text-cream/85">or {pricingCopy.monthly}/month.</span>
+              <p className="mt-2 font-sans text-sm text-cream/80 leading-relaxed">
+                Then{" "}
+                <strong className="font-semibold text-cream">{pricingCopy.annual}/year</strong> or{" "}
+                {pricingCopy.monthly}/month.
               </p>
             )}
-            <p className="mt-1.5 font-sans text-xs text-cream/70">
+            <p className="mt-1.5 font-sans text-xs text-cream/65">
               Available now on iPhone (App Store) and Android (Google Play).
             </p>
           </div>

@@ -68,6 +68,53 @@ export function pickAttributionFromJsonBody(
 }
 
 export const ATTRIBUTION_STORAGE_KEY = "vela_attribution_v1";
+export const ATTRIBUTION_TTL_DAYS = 30;
+export const ATTRIBUTION_TTL_MS = ATTRIBUTION_TTL_DAYS * 24 * 60 * 60 * 1000;
+
+type StoredAttributionEnvelope = {
+  attribution: PayAttribution;
+  expiresAt: number;
+};
+
+function parseStoredAttribution(raw: string): {
+  value: PayAttribution;
+  expired: boolean;
+} {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { value: {}, expired: false };
+  }
+  const record = parsed as Record<string, unknown>;
+  if ("expiresAt" in record && "attribution" in record) {
+    const expiresAt = Number(record.expiresAt);
+    if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) {
+      return { value: {}, expired: true };
+    }
+    if (
+      !record.attribution ||
+      typeof record.attribution !== "object" ||
+      Array.isArray(record.attribution)
+    ) {
+      return { value: {}, expired: false };
+    }
+    return {
+      value: pickAttributionFromJsonBody(
+        record.attribution as Record<string, unknown>
+      ),
+      expired: false,
+    };
+  }
+  // Backward compatibility for legacy un-enveloped sessionStorage values.
+  return { value: pickAttributionFromJsonBody(record), expired: false };
+}
+
+function clearStorageKey(storage: Storage): void {
+  try {
+    storage.removeItem(ATTRIBUTION_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 export function hasAttribution(attribution: PayAttribution): boolean {
   return ATTRIBUTION_PARAM_KEYS.some((key) => Boolean(attribution[key]?.trim()));
@@ -77,37 +124,69 @@ export function readStoredAttribution(): PayAttribution {
   if (typeof window === "undefined") {
     return {};
   }
+  const stores: Storage[] = [];
   try {
-    const raw = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return {};
-    }
-    return pickAttributionFromJsonBody(parsed as Record<string, unknown>);
+    stores.push(window.localStorage);
   } catch {
-    return {};
+    // localStorage may be blocked in restricted contexts.
   }
+  try {
+    stores.push(window.sessionStorage);
+  } catch {
+    // sessionStorage may be blocked in restricted contexts.
+  }
+
+  for (const store of stores) {
+    try {
+      const raw = store.getItem(ATTRIBUTION_STORAGE_KEY);
+      if (!raw) continue;
+      const { value, expired } = parseStoredAttribution(raw);
+      if (expired) {
+        for (const s of stores) clearStorageKey(s);
+        return {};
+      }
+      if (hasAttribution(value)) {
+        return value;
+      }
+    } catch {
+      // Ignore malformed JSON or storage errors and check next store.
+    }
+  }
+  return {};
 }
 
 export function writeStoredAttribution(attribution: PayAttribution): void {
   if (typeof window === "undefined" || !hasAttribution(attribution)) {
     return;
   }
+  const clean = pickAttributionFromSearchParams(
+    attribution as Record<string, string | string[] | undefined>
+  );
+  if (!hasAttribution(clean)) return;
+
+  const envelope: StoredAttributionEnvelope = {
+    attribution: clean,
+    expiresAt: Date.now() + ATTRIBUTION_TTL_MS,
+  };
+  const serialized = JSON.stringify(envelope);
+
   try {
-    const clean = pickAttributionFromSearchParams(
-      attribution as Record<string, string | string[] | undefined>
-    );
-    if (!hasAttribution(clean)) return;
-    window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(clean));
+    window.localStorage.setItem(ATTRIBUTION_STORAGE_KEY, serialized);
+    return;
   } catch {
-    // Ignore storage errors (e.g., private browsing / disabled sessionStorage).
+    // Fall back to sessionStorage if localStorage is unavailable or full.
+  }
+  try {
+    window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, serialized);
+  } catch {
+    // Ignore storage errors (e.g., private browsing / disabled storage).
   }
 }
 
 /**
  * Captures allow-listed UTM and referral parameters from the current page URL
- * into sessionStorage so they survive client navigation to /pay or /early-access.
+ * into localStorage (with a 30-day expiry, falling back to sessionStorage)
+ * so they survive tab closes and navigation to /pay or /early-access.
  */
 export function captureAttributionFromLocation(
   search: string = typeof window !== "undefined" ? window.location.search : ""

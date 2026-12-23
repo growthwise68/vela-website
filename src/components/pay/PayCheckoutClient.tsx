@@ -2,10 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { writeStoredAttribution } from "@/lib/pay/attribution";
 import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
 import { buildReferralCheckoutUrl } from "@/lib/pay/checkout-url";
 import { VELA_REFERRAL_API_URL } from "@/lib/pay/config";
 import { normalizeReferralCode } from "@/lib/referral/code";
+import { findCreatorByCode, getCreatorOfferHeadline } from "@/lib/pay/creators";
 import {
   createAccountWithEmail,
   friendlyAuthErrorMessage,
@@ -47,7 +49,10 @@ export function PayCheckoutClient({
   const [authError, setAuthError] = useState<string | null>(null);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [manualCode, setManualCode] = useState(
-    () => normalizeReferralCode(initialReferralCode) ?? ""
+    () =>
+      normalizeReferralCode(initialReferralCode) ??
+      findCreatorByCode(initialReferralCode)?.code ??
+      ""
   );
   const [codeCleared, setCodeCleared] = useState(false);
 
@@ -64,10 +69,28 @@ export function PayCheckoutClient({
   const persistedAttribution = usePersistedAttribution(searchParams);
   const referralMode = Boolean(initialReferralCode || showReferralCodeInput);
 
+  useEffect(() => {
+    const code = initialReferralCode?.trim();
+    if (!code) return;
+    writeStoredAttribution({ ...persistedAttribution, ref: code });
+  }, [initialReferralCode, persistedAttribution]);
+
+  const activeCreator = useMemo(() => {
+    const typedCreator = findCreatorByCode(manualCode);
+    if (typedCreator) return typedCreator;
+    if (codeCleared) return null;
+    return (
+      findCreatorByCode(initialReferralCode) ||
+      findCreatorByCode(persistedAttribution.ref) ||
+      null
+    );
+  }, [manualCode, codeCleared, initialReferralCode, persistedAttribution.ref]);
+
   const activeReferralCode = useMemo(() => {
-    if (!referralMode) return null;
+    if (!referralMode && !activeCreator) return null;
     const typed = normalizeReferralCode(manualCode);
     if (typed) return typed;
+    if (activeCreator) return activeCreator.code;
     if (codeCleared) return null;
     return (
       normalizeReferralCode(initialReferralCode) ||
@@ -76,6 +99,7 @@ export function PayCheckoutClient({
     );
   }, [
     referralMode,
+    activeCreator,
     manualCode,
     codeCleared,
     initialReferralCode,
@@ -105,7 +129,8 @@ export function PayCheckoutClient({
   }, [attribution, baseCheckoutUrl, user]);
 
   async function attributeReferralIfNeeded() {
-    if (!activeReferralCode || !VELA_REFERRAL_API_URL) return;
+    const crewCode = normalizeReferralCode(activeReferralCode);
+    if (!crewCode || !VELA_REFERRAL_API_URL) return;
     try {
       const idToken = await getFirebaseIdToken();
       if (!idToken) return;
@@ -115,7 +140,7 @@ export function PayCheckoutClient({
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ code: activeReferralCode }),
+        body: JSON.stringify({ code: crewCode }),
       });
     } catch {
       // Best-effort attribution; never block checkout redirect.
@@ -125,7 +150,8 @@ export function PayCheckoutClient({
   async function handleSignedInCheckoutClick(
     event: React.MouseEvent<HTMLAnchorElement>
   ) {
-    if (!activeReferralCode || !VELA_REFERRAL_API_URL || !checkoutUrl) return;
+    const crewCode = normalizeReferralCode(activeReferralCode);
+    if (!crewCode || !VELA_REFERRAL_API_URL || !checkoutUrl) return;
     event.preventDefault();
     if (redirecting) return;
     setRedirecting(true);
@@ -230,7 +256,34 @@ export function PayCheckoutClient({
   return (
     <div className="space-y-8">
       <div className="rounded-[18px] border border-warmLine bg-parchment/50 p-6 md:p-8">
-        {activeReferralCode ? (
+        {activeCreator ? (
+          <div
+            className="mb-5 rounded-xl border border-gold/60 bg-night px-4 py-3 text-cream"
+            data-testid="creator-offer-banner"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-goldSoft">
+                {getCreatorOfferHeadline(activeCreator)}
+              </p>
+              {showReferralCodeInput ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualCode("");
+                    setCodeCleared(true);
+                  }}
+                  className="font-mono text-[11px] uppercase tracking-[0.08em] text-goldSoft underline underline-offset-2"
+                  data-testid="referral-code-change-btn"
+                >
+                  Change
+                </button>
+              ) : null}
+            </div>
+            <p className="mt-1 font-sans text-xs text-cream/80">
+              Web-exclusive 30-day free trial applied with code {activeCreator.code}.
+            </p>
+          </div>
+        ) : activeReferralCode ? (
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <div
               className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink"
@@ -258,12 +311,12 @@ export function PayCheckoutClient({
               htmlFor="crew-referral-code-input"
               className="block font-mono text-[11px] uppercase tracking-[0.14em] text-inkMid mb-1.5"
             >
-              Have a crew code? (Upgrades trial to 30 days free)
+              Have a crew or creator code? (Upgrades trial to 30 days free)
             </label>
             <input
               id="crew-referral-code-input"
               type="text"
-              maxLength={8}
+              maxLength={32}
               placeholder="e.g. K7M9P2"
               value={manualCode}
               onChange={(e) => {

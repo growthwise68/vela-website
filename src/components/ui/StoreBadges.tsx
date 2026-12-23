@@ -1,3 +1,4 @@
+import React from "react";
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/lib/storeLinks";
 
 /**

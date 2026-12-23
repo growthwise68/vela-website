@@ -1,7 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { pickAttributionFromSearchParams } from "./attribution";
-import { buildRevenueCatCheckoutUrl } from "./checkout-url";
+import { buildReferralCheckoutUrl, buildRevenueCatCheckoutUrl } from "./checkout-url";
+import { findCreatorByCode, getCreatorOfferHeadline } from "./creators";
 
 describe("buildRevenueCatCheckoutUrl", () => {
   it("returns configured WPL without attribution when none is passed", () => {
@@ -102,5 +103,23 @@ describe("buildRevenueCatCheckoutUrl", () => {
     assert.equal(parsed.searchParams.get("utm_campaign"), "phase_one");
     assert.equal(parsed.searchParams.get("utm_content"), "email1_launch");
     assert.equal(parsed.searchParams.get("utm_term"), "2026-12-07");
+  });
+});
+
+describe("creator registry and referral checkout routing", () => {
+  it("matches registered creator codes case-insensitively", () => {
+    const creator = findCreatorByCode("  foundingexample ");
+    assert.ok(creator);
+    assert.equal(creator.code, "FOUNDINGEXAMPLE");
+    assert.match(getCreatorOfferHeadline(creator), /\+2 Extra Weeks Free/);
+    assert.equal(findCreatorByCode("UNKNOWNCREATOR"), null);
+  });
+
+  it("routes registered creator codes to the 30-day trial checkout link", () => {
+    const url = buildReferralCheckoutUrl({ ref: "foundingexample" });
+    const parsed = new URL(url);
+    assert.equal(parsed.hostname, "pay.rev.cat");
+    assert.equal(parsed.pathname, "/ftulroaepgrgnadt/");
+    assert.equal(parsed.searchParams.get("utm_content"), "FOUNDINGEXAMPLE");
   });
 });

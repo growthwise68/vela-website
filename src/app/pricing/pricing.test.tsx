@@ -17,7 +17,8 @@ mock.module("next/link", {
 
 describe("pricing page", () => {
   it("renders corrected prices, savings, equivalents, and metadata", async () => {
-    const { default: PricingPage, metadata } = await import("./page");
+    const { default: PricingPage, generateMetadata } = await import("./page");
+    const metadata = await generateMetadata();
     const html = renderToStaticMarkup(React.createElement(PricingPage));
     for (const text of [
       "$14.99", "$149.99", "$99.99",
@@ -38,7 +39,7 @@ describe("pricing page", () => {
     const html = renderToStaticMarkup(React.createElement(PricingPage));
     assert.equal((html.match(/href="\/subscribe"/g) ?? []).length, 3);
     assert.equal((html.match(/>14 days free</g) ?? []).length, 3);
-    assert.ok(html.includes("Locked in for as long as you stay subscribed."));
+    assert.match(html, /lock in \$99\.99\/year for as long as you stay subscribed\./);
     assert.match(html, /sales tax or VAT may be added at checkout/);
     assert.match(html, /Subscriptions renew automatically until cancelled/);
   });

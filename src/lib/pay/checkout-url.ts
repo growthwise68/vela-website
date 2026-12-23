@@ -4,6 +4,7 @@ import {
   type PayAttribution,
 } from "./config";
 import { normalizeReferralCode } from "@/lib/referral/code";
+import { findCreatorByCode } from "./creators";
 
 function setUtmIfPresent(url: URL, key: string, value?: string): void {
   const trimmed = value?.trim();
@@ -62,14 +63,18 @@ export function buildRevenueCatCheckoutUrl(
 }
 
 /**
- * Routes referred visitors (with a valid 6-char code) to the 30-day trial
- * RevenueCat Web Purchase Link; otherwise falls back to standard checkout.
+ * Routes referred visitors (with a valid 6-char crew code or a registered
+ * creator code) to the 30-day trial RevenueCat Web Purchase Link; otherwise
+ * falls back to standard checkout.
  */
 export function buildReferralCheckoutUrl(
   attribution: PayAttribution = {},
   identity?: CheckoutIdentity
 ): string {
-  const validCode = normalizeReferralCode(attribution.ref);
+  const validCode =
+    normalizeReferralCode(attribution.ref) ??
+    findCreatorByCode(attribution.ref)?.code ??
+    null;
   if (validCode && RC_REFERRAL_WEB_PURCHASE_URL) {
     return buildRevenueCatCheckoutUrl(
       { ...attribution, ref: validCode },

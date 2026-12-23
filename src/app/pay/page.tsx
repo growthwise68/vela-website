@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
 import { isFoundingCrewActive, FOUNDING_CLOSES } from "@/lib/foundingCrew";
+import { pricingCopy } from "@/lib/pricing";
 
 // Founding Crew closes 31 January 2027 — the eyebrow and rate line below
 // switch off on their own after that, so this needs to re-check the date
@@ -45,8 +46,13 @@ export default function PayPage() {
             {foundingActive ? (
               <>
                 <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due
-                today), then lock in our Founding Crew rate ($99.99/yr, save $50/yr) or $14.99/mo.
-                Cancel anytime.
+                today), then lock in our Founding Crew rate (
+                <strong className="font-semibold text-ink">
+                  {pricingCopy.foundingMonthlyEquivalent}/month
+                </strong>
+                , billed yearly at {pricingCopy.foundingAnnual}/yr, save{" "}
+                {pricingCopy.foundingSavingVsAnnual}/yr) or {pricingCopy.monthly}/mo. Cancel
+                anytime.
               </>
             ) : (
               <>

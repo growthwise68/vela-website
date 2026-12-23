@@ -65,23 +65,24 @@ export function JoinReferralClient({ code, vslUrl }: JoinReferralClientProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-warmLine bg-night px-5 py-4 text-cream">
+        <div className="rounded-2xl border border-warmLine bg-night px-5 py-5 text-cream">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-goldSoft">
-              {code ? "30-day free trial · Crew referral" : "Founding Crew rate"}
+              {code ? "Crew referral · Founding Crew rate" : "Founding Crew rate"}
             </p>
-            <p className="font-mono text-xs text-cream/80">
-              Cancel anytime
-            </p>
+            <p className="font-mono text-xs text-cream/80">Cancel anytime</p>
           </div>
-          <p className="mt-1.5 font-sans text-sm text-cream leading-relaxed">
-            <strong className="font-semibold text-goldSoft">
-              {pricingCopy.foundingAnnual}/year
+          <p className="mt-2 font-display text-2xl md:text-3xl font-normal text-goldSoft leading-snug">
+            {code ? "30 days free — $0 due today" : "14 days free — $0 due today"}
+          </p>
+          <p className="mt-2 font-sans text-sm text-cream/80 leading-relaxed">
+            Then{" "}
+            <strong className="font-semibold text-cream">
+              {pricingCopy.foundingMonthlyEquivalent}/month
             </strong>{" "}
-            <span className="line-through text-cream/50">{pricingCopy.annual}/year</span>{" "}
-            <span className="text-cream/85">
-              after your trial, or {pricingCopy.monthly}/month.
-            </span>
+            (billed yearly at {pricingCopy.foundingAnnual}/yr vs.{" "}
+            <span className="line-through text-cream/45">{pricingCopy.annual}/yr</span>), or{" "}
+            {pricingCopy.monthly}/month.
           </p>
         </div>
 
