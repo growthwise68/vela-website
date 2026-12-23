@@ -228,7 +228,12 @@ export default async function PartnerDashboardPage({
                             : formatAnonymizedSubscriberId(event.subscriber_id)}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
-                          {EVENT_LABELS[event.event_type] ?? event.event_type}
+                          <div>{EVENT_LABELS[event.event_type] ?? event.event_type}</div>
+                          {event.note ? (
+                            <div className="font-mono text-[11px] text-inkFaint">
+                              {event.note}
+                            </div>
+                          ) : null}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap text-inkMid">
                           {event.event_type === "PAYOUT" ||

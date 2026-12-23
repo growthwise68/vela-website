@@ -158,6 +158,18 @@ export function summarizeCreatorLedger(
   };
 }
 
+export function formatPlanLabel(productId?: string | null): string | null {
+  const trimmed = productId?.trim();
+  if (!trimmed) return null;
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("founding")) return "Founding Annual";
+  if (lower.includes("annual") || lower.includes("year")) return "Core Annual";
+  if (lower.includes("month")) return "Core Monthly";
+  return trimmed
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 export function formatUsdCents(cents: number): string {
   const negative = cents < 0;
   const abs = Math.abs(cents) / 100;

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   calculateCommissionCents,
   formatAnonymizedSubscriberId,
+  formatPlanLabel,
   formatUsdCents,
   getLedgerEventStatus,
   isWithinPayoutWindow,
@@ -143,5 +144,13 @@ describe("creator commission ledger math", () => {
     assert.notEqual(first, other);
     assert.equal(formatAnonymizedSubscriberId(null), "—");
     assert.equal(formatAnonymizedSubscriberId("   "), "—");
+  });
+
+  it("maps RevenueCat product IDs to clean plan labels", () => {
+    assert.equal(formatPlanLabel("vela_founding_annual"), "Founding Annual");
+    assert.equal(formatPlanLabel("vela_core_annual_web"), "Core Annual");
+    assert.equal(formatPlanLabel("vela_core_monthly"), "Core Monthly");
+    assert.equal(formatPlanLabel("custom_tier_pro"), "Custom Tier Pro");
+    assert.equal(formatPlanLabel(null), null);
   });
 });

@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { normalizeCreatorCode } from "@/lib/pay/creators";
 import {
   calculateCommissionCents,
+  formatPlanLabel,
   isWithinPayoutWindow,
   type CreatorLedgerEventType,
 } from "@/lib/pay/creator-ledger";
@@ -10,6 +11,7 @@ import {
 type RcEvent = {
   id?: string;
   type?: string;
+  product_id?: string;
   app_user_id?: string;
   original_app_user_id?: string;
   price?: number;
@@ -21,7 +23,7 @@ type RcEvent = {
   subscriber_attributes?: Record<string, { value?: string } | undefined>;
 };
 
-const DEFAULT_WEB_TAKEHOME = 0.97;
+const DEFAULT_WEB_TAKEHOME = 0.953; // After 4.7% Stripe + card fees
 
 function extractCreatorCode(event: RcEvent): string | null {
   const attrs = event.subscriber_attributes ?? {};
@@ -178,6 +180,7 @@ export async function POST(request: Request) {
       commission_cents: commissionCents,
       occurred_at: occurredAt.toISOString(),
       available_at: availableAt.toISOString(),
+      note: formatPlanLabel(event.product_id),
     });
 
   if (insertErr) {
