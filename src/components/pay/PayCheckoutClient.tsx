@@ -172,20 +172,18 @@ export function PayCheckoutClient({
     trackDropoff: boolean
   ) {
     if (trackDropoff && signedInUser.email) {
-      const idToken = await getFirebaseIdToken().catch(() => null);
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      const trimmedToken = idToken?.trim();
-      if (trimmedToken) {
-        headers.Authorization = `Bearer ${trimmedToken}`;
+      const idToken = (await getFirebaseIdToken().catch(() => null))?.trim();
+      if (idToken) {
+        void fetch("/api/pay-dropoff", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({ email: signedInUser.email }),
+          keepalive: true,
+        }).catch(() => {});
       }
-      void fetch("/api/pay-dropoff", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ email: signedInUser.email }),
-        keepalive: true,
-      }).catch(() => {});
     }
     await attributeReferralIfNeeded();
     const targetUrl = buildReferralCheckoutUrl(attribution, {

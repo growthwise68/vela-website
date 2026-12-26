@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { POST, resetReferralRemindRateLimitForTests } from "./route";
+import { resetRateLimitsForTests } from "@/lib/rate-limit";
+import { POST } from "./route";
 
 const RESEND_URL = "https://api.resend.com/emails";
 const REFERRAL_API_BASE = "https://referrals.test.example";
@@ -37,7 +38,7 @@ describe("POST /api/referral/remind", () => {
   const origFetch = globalThis.fetch;
 
   beforeEach(() => {
-    resetReferralRemindRateLimitForTests();
+    resetRateLimitsForTests();
     process.env.RESEND_API_KEY = "test-resend-key";
     process.env.VELA_REFERRAL_API_URL = REFERRAL_API_BASE;
     delete process.env.NEXT_PUBLIC_VELA_REFERRAL_API_URL;
@@ -60,20 +61,6 @@ describe("POST /api/referral/remind", () => {
     globalThis.fetch = origFetch;
   });
 
-  it("sends reminder via Resend for a valid creator code without calling /validate", async () => {
-    const calls: string[] = [];
-    globalThis.fetch = (async (input: RequestInfo | URL) => {
-      calls.push(String(input));
-      return new Response(JSON.stringify({ id: "email-1" }), { status: 200 });
-    }) as typeof fetch;
-
-    const res = await POST(
-      makeReq({ email: "Crew@Example.com", code: "FOUNDINGEXAMPLE" })
-    );
-    assert.equal(res.status, 200);
-    assert.deepEqual(calls, [RESEND_URL]);
-  });
-
   it("sends reminder via Resend for a validated crew code", async () => {
     const calls: string[] = [];
     globalThis.fetch = (async (input: RequestInfo | URL) => {
@@ -82,7 +69,7 @@ describe("POST /api/referral/remind", () => {
       if (url.startsWith(`${REFERRAL_API_BASE}/validate`)) {
         return new Response(JSON.stringify({ valid: true }), { status: 200 });
       }
-      return new Response(JSON.stringify({ id: "email-2" }), { status: 200 });
+      return new Response(JSON.stringify({ id: "email-1" }), { status: 200 });
     }) as typeof fetch;
 
     const res = await POST(makeReq({ email: "crew@example.com", code: "K7M9P2" }));
@@ -93,18 +80,26 @@ describe("POST /api/referral/remind", () => {
     ]);
   });
 
-  it("returns 400 without calling Resend when crew code is invalid", async () => {
+  it("returns 400 without calling Resend or burning quota when crew code is invalid", async () => {
     let resendCalled = false;
+    let validCode = false;
     globalThis.fetch = (async (input: RequestInfo | URL) => {
-      if (String(input) === RESEND_URL) {
+      const url = String(input);
+      if (url === RESEND_URL) {
         resendCalled = true;
+        return new Response(JSON.stringify({ id: "email-ok" }), { status: 200 });
       }
-      return new Response(JSON.stringify({ valid: false }), { status: 200 });
+      return new Response(JSON.stringify({ valid: validCode }), { status: 200 });
     }) as typeof fetch;
 
-    const res = await POST(makeReq({ email: "crew@example.com", code: "K7M9P2" }));
-    assert.equal(res.status, 400);
+    const badRes = await POST(makeReq({ email: "crew@example.com", code: "K7M9P2" }));
+    assert.equal(badRes.status, 400);
     assert.equal(resendCalled, false);
+
+    validCode = true;
+    const retryRes = await POST(makeReq({ email: "crew@example.com", code: "K7M9P2" }));
+    assert.equal(retryRes.status, 200);
+    assert.equal(resendCalled, true);
   });
 
   it("returns 403 in production for disallowed Origin without calling Resend", async () => {
@@ -117,7 +112,7 @@ describe("POST /api/referral/remind", () => {
 
     const res = await POST(
       makeReq(
-        { email: "crew@example.com", code: "FOUNDINGEXAMPLE" },
+        { email: "crew@example.com", code: "K7M9P2" },
         { origin: "https://evil.example" }
       )
     );
@@ -126,13 +121,16 @@ describe("POST /api/referral/remind", () => {
   });
 
   it("rate limits 2nd send to same email and 4th send from same IP", async () => {
-    globalThis.fetch = (async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      if (String(input).startsWith(`${REFERRAL_API_BASE}/validate`)) {
+        return new Response(JSON.stringify({ valid: true }), { status: 200 });
+      }
       return new Response(JSON.stringify({ id: "email-ok" }), { status: 200 });
     }) as typeof fetch;
 
     const first = await POST(
       makeReq(
-        { email: "same@example.com", code: "FOUNDINGEXAMPLE" },
+        { email: "same@example.com", code: "K7M9P2" },
         { ip: "198.51.100.1" }
       )
     );
@@ -140,7 +138,7 @@ describe("POST /api/referral/remind", () => {
 
     const secondSameEmail = await POST(
       makeReq(
-        { email: "SAME@example.com", code: "FOUNDINGEXAMPLE" },
+        { email: "SAME@example.com", code: "K7M9P2" },
         { ip: "198.51.100.2" }
       )
     );
@@ -148,7 +146,7 @@ describe("POST /api/referral/remind", () => {
 
     const secondSameIp = await POST(
       makeReq(
-        { email: "two@example.com", code: "FOUNDINGEXAMPLE" },
+        { email: "two@example.com", code: "K7M9P2" },
         { ip: "198.51.100.1" }
       )
     );
@@ -156,7 +154,7 @@ describe("POST /api/referral/remind", () => {
 
     const thirdSameIp = await POST(
       makeReq(
-        { email: "three@example.com", code: "FOUNDINGEXAMPLE" },
+        { email: "three@example.com", code: "K7M9P2" },
         { ip: "198.51.100.1" }
       )
     );
@@ -164,7 +162,7 @@ describe("POST /api/referral/remind", () => {
 
     const fourthSameIp = await POST(
       makeReq(
-        { email: "four@example.com", code: "FOUNDINGEXAMPLE" },
+        { email: "four@example.com", code: "K7M9P2" },
         { ip: "198.51.100.1" }
       )
     );

@@ -1,39 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getClientIp, payDropoffIpLimiter } from "@/lib/rate-limit";
 
 const DEFAULT_CHECKOUT_DROPOFF_GROUP_ID = "206732791623190341";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BODY_BYTES = 4096;
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 10;
-
-const ipBuckets = new Map<string, number[]>();
-
-export function resetPayDropoffRateLimitForTests(): void {
-  ipBuckets.clear();
-}
-
-function getClientIp(req: NextRequest): string {
-  const xff = req.headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  return "unknown";
-}
-
-function isRateLimited(ip: string, now: number): boolean {
-  const cutoff = now - RATE_LIMIT_WINDOW_MS;
-  const active = (ipBuckets.get(ip) ?? []).filter((ts) => ts > cutoff);
-  if (active.length >= RATE_LIMIT_MAX_REQUESTS) {
-    ipBuckets.set(ip, active);
-    return true;
-  }
-  active.push(now);
-  ipBuckets.set(ip, active);
-  return false;
-}
 
 /**
  * POST /api/pay-dropoff
@@ -47,7 +17,7 @@ function isRateLimited(ip: string, now: number): boolean {
  * Fails open on MailerLite errors so it never blocks checkout.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  if (isRateLimited(getClientIp(req), Date.now())) {
+  if (!payDropoffIpLimiter.consume(getClientIp(req))) {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   }
 

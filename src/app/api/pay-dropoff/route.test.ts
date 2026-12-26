@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { POST, resetPayDropoffRateLimitForTests } from "./route";
+import { resetRateLimitsForTests } from "@/lib/rate-limit";
+import { POST } from "./route";
 
 const MAILERLITE_URL = "https://connect.mailerlite.com/api/subscribers";
 const FIREBASE_LOOKUP_URL =
@@ -37,7 +38,7 @@ describe("POST /api/pay-dropoff", () => {
   const origFetch = globalThis.fetch;
 
   beforeEach(() => {
-    resetPayDropoffRateLimitForTests();
+    resetRateLimitsForTests();
     process.env.MAILERLITE_API_KEY = "test-ml-key";
     process.env.FIREBASE_WEB_API_KEY = "test-fb-key";
     delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;

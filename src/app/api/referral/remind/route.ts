@@ -1,32 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findCreatorByCode } from "@/lib/pay/creators";
+import {
+  getClientIp,
+  referralRemindEmailLimiter,
+  referralRemindIpLimiter,
+} from "@/lib/rate-limit";
 import { buildJoinUrl, normalizeReferralCode } from "@/lib/referral/code";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BODY_BYTES = 4096;
-const IP_WINDOW_MS = 15 * 60 * 1000;
-const IP_MAX_SENDS = 3;
-const EMAIL_WINDOW_MS = 60 * 60 * 1000;
-const EMAIL_MAX_SENDS = 1;
-
-const ipBuckets = new Map<string, number[]>();
-const emailBuckets = new Map<string, number[]>();
-
-export function resetReferralRemindRateLimitForTests(): void {
-  ipBuckets.clear();
-  emailBuckets.clear();
-}
-
-function getClientIp(req: NextRequest): string {
-  const xff = req.headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  return "unknown";
-}
 
 function getAllowedProductionOrigins(): Set<string> {
   const allowed = new Set<string>(["https://velaforcrew.com"]);
@@ -39,18 +20,6 @@ function getAllowedProductionOrigins(): Set<string> {
     }
   }
   return allowed;
-}
-
-function pruneBucket(
-  buckets: Map<string, number[]>,
-  key: string,
-  windowMs: number,
-  now: number
-): number[] {
-  const cutoff = now - windowMs;
-  const active = (buckets.get(key) ?? []).filter((ts) => ts > cutoff);
-  buckets.set(key, active);
-  return active;
 }
 
 export async function POST(req: NextRequest) {
@@ -84,8 +53,7 @@ export async function POST(req: NextRequest) {
 
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const creator = findCreatorByCode(body.code);
-  const code = creator ? creator.code : normalizeReferralCode(body.code);
+  const code = normalizeReferralCode(body.code);
 
   if (!EMAIL_RE.test(email) || !code) {
     return NextResponse.json(
@@ -94,65 +62,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const now = Date.now();
   const ip = getClientIp(req);
-  const activeIp = pruneBucket(ipBuckets, ip, IP_WINDOW_MS, now);
-  const activeEmail = pruneBucket(emailBuckets, email, EMAIL_WINDOW_MS, now);
-  if (activeIp.length >= IP_MAX_SENDS || activeEmail.length >= EMAIL_MAX_SENDS) {
+  const now = Date.now();
+  if (
+    referralRemindIpLimiter.isLimited(ip, now) ||
+    referralRemindEmailLimiter.isLimited(email, now)
+  ) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
-  }
-  activeIp.push(now);
-  activeEmail.push(now);
-
-  if (!creator) {
-    const referralApiBase = (
-      process.env.VELA_REFERRAL_API_URL ||
-      process.env.NEXT_PUBLIC_VELA_REFERRAL_API_URL ||
-      ""
-    )
-      .trim()
-      .replace(/\/+$/, "");
-    if (!referralApiBase) {
-      return NextResponse.json(
-        { error: "referral_unconfigured" },
-        { status: 503 }
-      );
-    }
-
-    let validateRes: Response;
-    try {
-      validateRes = await fetch(
-        `${referralApiBase}/validate?code=${encodeURIComponent(code)}`
-      );
-    } catch {
-      return NextResponse.json(
-        { error: "code_validation_failed" },
-        { status: 502 }
-      );
-    }
-
-    if (!validateRes.ok) {
-      if (validateRes.status === 404 || validateRes.status === 400) {
-        return NextResponse.json(
-          { error: "invalid_email_or_code" },
-          { status: 400 }
-        );
-      }
-      return NextResponse.json(
-        { error: "code_validation_failed" },
-        { status: 502 }
-      );
-    }
-
-    const data = (await validateRes.json().catch(() => null)) as {
-      valid?: unknown;
-    } | null;
-    if (data?.valid !== true) {
-      return NextResponse.json(
-        { error: "invalid_email_or_code" },
-        { status: 400 }
-      );
-    }
   }
 
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
@@ -165,6 +81,65 @@ export async function POST(req: NextRequest) {
       { status: 503 }
     );
   }
+
+  const referralApiBase = (
+    process.env.VELA_REFERRAL_API_URL ||
+    process.env.NEXT_PUBLIC_VELA_REFERRAL_API_URL ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  if (!referralApiBase) {
+    return NextResponse.json(
+      { error: "referral_unconfigured" },
+      { status: 503 }
+    );
+  }
+
+  let validateRes: Response;
+  try {
+    validateRes = await fetch(
+      `${referralApiBase}/validate?code=${encodeURIComponent(code)}`
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "code_validation_failed" },
+      { status: 502 }
+    );
+  }
+
+  if (!validateRes.ok) {
+    if (validateRes.status === 404 || validateRes.status === 400) {
+      return NextResponse.json(
+        { error: "invalid_email_or_code" },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json(
+      { error: "code_validation_failed" },
+      { status: 502 }
+    );
+  }
+
+  const data = (await validateRes.json().catch(() => null)) as {
+    valid?: unknown;
+  } | null;
+  if (data?.valid !== true) {
+    return NextResponse.json(
+      { error: "invalid_email_or_code" },
+      { status: 400 }
+    );
+  }
+
+  const sendNow = Date.now();
+  if (
+    referralRemindIpLimiter.isLimited(ip, sendNow) ||
+    referralRemindEmailLimiter.isLimited(email, sendNow)
+  ) {
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  }
+  referralRemindIpLimiter.record(ip, sendNow);
+  referralRemindEmailLimiter.record(email, sendNow);
 
   const joinUrl = buildJoinUrl(code);
   const res = await fetch("https://api.resend.com/emails", {
