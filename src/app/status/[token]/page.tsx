@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { createHash } from "node:crypto";
 import { FullBleed } from "@/components/FullBleed";
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
+
+const PARTNER_LINK_API_URL =
+  process.env.VELA_PARTNER_LINK_API_URL?.trim() ||
+  "https://zajrtrwhqjsyfyskyftp.supabase.co/functions/v1/vela-partner-link";
 
 export const metadata: Metadata = {
   title: "VÉLA — Crew Status",
@@ -111,37 +113,41 @@ export default async function PartnerStatusPage({ params }: StatusPageProps) {
     return <InactiveCard />;
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return <InactiveCard />;
-  }
-
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  const { data, error } = await supabase
-    .from("partner_status_links")
-    .select(
-      "display_name, current_city, current_tz_offset_min, home_city, home_tz_offset_min, status_badge, status_note, updated_at",
-    )
-    .eq("token_hash", tokenHash)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (error || !data) {
+  let data: {
+    displayName?: unknown;
+    currentCity?: unknown;
+    currentTzOffsetMin?: unknown;
+    homeCity?: unknown;
+    homeTzOffsetMin?: unknown;
+    statusBadge?: unknown;
+    statusNote?: unknown;
+    updatedAt?: unknown;
+  };
+  try {
+    const res = await fetch(
+      `${PARTNER_LINK_API_URL}?token=${encodeURIComponent(token)}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) {
+      return <InactiveCard />;
+    }
+    data = await res.json();
+  } catch {
     return <InactiveCard />;
   }
 
   const nowMs = Date.now();
-  const displayName = String(data.display_name ?? "").trim();
-  const currentCity = String(data.current_city ?? "").trim() || "On the move";
-  const currentOffsetMin = Number(data.current_tz_offset_min ?? 0);
-  const homeCity = String(data.home_city ?? "").trim() || "Home";
-  const homeOffsetMin = Number(data.home_tz_offset_min ?? 0);
-  const rawBadge = String(data.status_badge ?? "free_to_call");
+  const displayName = String(data.displayName ?? "").trim();
+  const currentCity = String(data.currentCity ?? "").trim() || "On the move";
+  const currentOffsetMin = Number(data.currentTzOffsetMin ?? 0);
+  const homeCity = String(data.homeCity ?? "").trim() || "Home";
+  const homeOffsetMin = Number(data.homeTzOffsetMin ?? 0);
+  const rawBadge = String(data.statusBadge ?? "free_to_call");
   const badgeKey: StatusBadge =
     rawBadge in BADGE_COPY ? (rawBadge as StatusBadge) : "free_to_call";
   const badge = BADGE_COPY[badgeKey];
-  const statusNote = String(data.status_note ?? "").trim();
-  const updatedAt = String(data.updated_at ?? "");
+  const statusNote = String(data.statusNote ?? "").trim();
+  const updatedAt = String(data.updatedAt ?? "");
 
   return (
     <FullBleed className="min-h-[75vh] flex items-center py-12 md:py-20">
