@@ -51,7 +51,7 @@ export default function SubscribePage() {
               <p className="font-sans text-base md:text-lg text-ink leading-relaxed">
                 <strong className="font-semibold">VÉLA turns your roster into a personal plan</strong>{" "}
                 for sleep, light, meal timing, and caffeine across every duty, layover, and day off
-                &mdash; so you can show up sharp in the cabin, and get your life back on the ground.
+                &mdash; so you can enjoy your layovers, and get your days off back.
               </p>
             </div>
             <p className="font-sans text-sm md:text-base font-medium text-inkMid leading-relaxed">

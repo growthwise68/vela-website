@@ -42,7 +42,7 @@ export default function PayPage() {
             Stop losing your days off to your roster.
           </h1>
           <p className="font-sans text-sm md:text-base text-inkMid leading-relaxed">
-            Show up sharp on the jumpseat — and actually have energy for your life when you land.{" "}
+            Feel more like yourself on layovers — and actually have energy for your life when you land.{" "}
             {foundingActive ? (
               <>
                 <strong className="font-semibold text-ink">Try Véla free for 14 days</strong> ($0 due
