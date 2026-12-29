@@ -22,6 +22,7 @@ type PartnerDashboardProps = {
 
 const EVENT_LABELS: Record<CreatorLedgerEvent["event_type"], string> = {
   TRIAL_STARTED: "Trial started",
+  TRIAL_CANCELED: "Trial cancelled",
   INITIAL_PURCHASE: "New subscriber",
   RENEWAL: "Renewal",
   REFUND: "Refund reversal",
