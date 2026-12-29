@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { writeStoredAttribution } from "@/lib/pay/attribution";
 import { usePersistedAttribution } from "@/lib/pay/use-persisted-attribution";
@@ -68,6 +68,7 @@ export function PayCheckoutClient({
 
   const persistedAttribution = usePersistedAttribution(searchParams);
   const referralMode = Boolean(initialReferralCode || showReferralCodeInput);
+  const visitSentRef = useRef(false);
 
   useEffect(() => {
     const code = initialReferralCode?.trim();
@@ -118,6 +119,52 @@ export function PayCheckoutClient({
     () => buildReferralCheckoutUrl(attribution),
     [attribution]
   );
+
+  useEffect(() => {
+    if (visitSentRef.current) return;
+    if (typeof window === "undefined") return;
+    if (process.env.NODE_ENV === "test") return;
+    visitSentRef.current = true;
+    try {
+      const storageKey = "vela_visit_seed";
+      let seed = window.sessionStorage.getItem(storageKey);
+      if (!seed) {
+        seed =
+          typeof window.crypto?.randomUUID === "function"
+            ? window.crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        window.sessionStorage.setItem(storageKey, seed);
+      }
+      const pathway = activeCreator
+        ? "creator_affiliate"
+        : activeReferralCode
+        ? "crew_referral"
+        : "web_paid_first";
+      const refCode = activeCreator?.code ?? activeReferralCode ?? undefined;
+      void fetch("/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pathway,
+          path: window.location.pathname,
+          refCode,
+          utmSource: persistedAttribution.utm_source ?? undefined,
+          utmMedium: persistedAttribution.utm_medium ?? undefined,
+          utmCampaign: persistedAttribution.utm_campaign ?? undefined,
+          sessionSeed: seed,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Best-effort analytics; never block checkout.
+    }
+  }, [
+    activeCreator,
+    activeReferralCode,
+    persistedAttribution.utm_source,
+    persistedAttribution.utm_medium,
+    persistedAttribution.utm_campaign,
+  ]);
 
   const checkoutUrl = useMemo(() => {
     if (!baseCheckoutUrl) return "";
