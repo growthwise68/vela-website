@@ -5,6 +5,44 @@ function validateEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+async function syncWaitlistToMailerLite(params: {
+  email: string;
+  name: string;
+  airline: string | null;
+}): Promise<void> {
+  const apiKey = process.env.MAILERLITE_API_KEY?.trim() ?? "";
+  if (!apiKey) {
+    console.warn("[survey-waitlist] MAILERLITE_API_KEY not set — skipping");
+    return;
+  }
+  const groupId = process.env.MAILERLITE_GROUP_ID?.trim() ?? "";
+  const payload: Record<string, unknown> = {
+    email: params.email,
+    fields: {
+      name: params.name,
+      ...(params.airline ? { company: params.airline } : {}),
+    },
+    ...(groupId ? { groups: [groupId] } : {}),
+  };
+  try {
+    const res = await fetch("https://connect.mailerlite.com/api/subscribers", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      console.error("[survey-waitlist] MailerLite sync failed:", res.status, text);
+    }
+  } catch (err) {
+    console.error("[survey-waitlist] MailerLite sync error:", err);
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -58,6 +96,12 @@ export async function POST(req: NextRequest) {
       console.error("Survey waitlist insert error:", insertErr);
       return NextResponse.json({ error: "Failed to save" }, { status: 500 });
     }
+
+    await syncWaitlistToMailerLite({
+      email: emailLower,
+      name: name.trim(),
+      airline: airlineNormalized,
+    });
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (e) {
