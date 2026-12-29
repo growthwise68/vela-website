@@ -52,9 +52,11 @@ export function createRateLimiter(windowMs: number, maxRequests: number) {
 export const payDropoffIpLimiter = createRateLimiter(10 * 60 * 1000, 10);
 export const referralRemindIpLimiter = createRateLimiter(15 * 60 * 1000, 3);
 export const referralRemindEmailLimiter = createRateLimiter(60 * 60 * 1000, 1);
+export const visitIpLimiter = createRateLimiter(10 * 60 * 1000, 60);
 
 export function resetRateLimitsForTests(): void {
   payDropoffIpLimiter.reset();
   referralRemindIpLimiter.reset();
   referralRemindEmailLimiter.reset();
+  visitIpLimiter.reset();
 }
