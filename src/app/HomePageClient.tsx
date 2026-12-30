@@ -405,6 +405,31 @@ export default function HomePageClient({ foundingActive }: { foundingActive: boo
               </div>
             </div>
           </div>
+          <div className="mt-12 pt-8 border-t border-warmLine">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-4">
+              Also built for crew life
+            </p>
+            <div className="grid sm:grid-cols-3 gap-6">
+              <div>
+                <h3 className="font-display text-2xl text-ink mb-1">Good Time to Call</h3>
+                <p className="font-sans text-base text-inkMid leading-relaxed">
+                  A shareable family link so people at home know when you&rsquo;re awake.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-2xl text-ink mb-1">Route Recovery</h3>
+                <p className="font-sans text-base text-inkMid leading-relaxed">
+                  See how different trips hit your body clock for smarter bidding.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-display text-2xl text-ink mb-1">Paycheck Logbook</h3>
+                <p className="font-sans text-base text-inkMid leading-relaxed">
+                  Keep your flight hours and duty log in one simple place.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </FullBleed>
 

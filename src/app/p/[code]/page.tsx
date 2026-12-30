@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
 import { findCreatorByCode } from "@/lib/pay/creators";
-import { isFoundingCrewActive } from "@/lib/foundingCrew";
+import { FOUNDING_CLOSES, isFoundingCrewActive } from "@/lib/foundingCrew";
 import { pricingCopy } from "@/lib/pricing";
 
 export const revalidate = 3600;
@@ -109,7 +109,7 @@ export default async function CreatorPartnerPage({ params }: PartnerPageProps) {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-goldSoft">
                 {foundingActive
-                  ? "Partner offer · Founding Crew rate"
+                  ? `Partner offer · Founding Crew rate · Closes ${FOUNDING_CLOSES}`
                   : "Partner offer · VÉLA Core"}
               </p>
               <p className="font-mono text-xs text-cream/80">Cancel anytime</p>
@@ -134,10 +134,16 @@ export default async function CreatorPartnerPage({ params }: PartnerPageProps) {
                 {pricingCopy.monthly}/month.
               </p>
             )}
+            <p className="mt-2.5 font-sans text-xs text-cream/85 leading-relaxed">
+              Includes Good Time to Call (family link), Route Recovery for smarter bidding, and Paycheck Logbook.
+            </p>
             <p className="mt-1.5 font-sans text-xs text-cream/65">
               Available now on iPhone (App Store) and Android (Google Play).
             </p>
           </div>
+          <p className="mt-3 text-center font-sans text-xs text-inkMid">
+            Built by crew, for crew &mdash; 100% independent of any airline.
+          </p>
         </div>
       </FullBleed>
 
