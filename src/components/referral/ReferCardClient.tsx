@@ -14,6 +14,8 @@ import {
   type PayFirebaseUser,
 } from "@/lib/pay/firebase-auth";
 import { SocialAuthButtons } from "@/components/pay/SocialAuthButtons";
+import { CreatorHubCard } from "@/components/partner/CreatorHubCard";
+import type { CreatorHubProfile } from "@/lib/pay/creator-partner";
 import {
   buildJoinUrl,
   buildWhatsAppShareUrl,
@@ -28,6 +30,8 @@ export function ReferCardClient() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [creatorProfile, setCreatorProfile] = useState<CreatorHubProfile | null>(null);
+  const [creatorChecked, setCreatorChecked] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [status, setStatus] = useState<{
     friends_in_trial: number;
@@ -49,21 +53,53 @@ export function ReferCardClient() {
 
   useEffect(() => {
     let cancelled = false;
-    async function loadCode() {
+    async function loadAccount() {
       if (!user) {
+        setCreatorProfile(null);
+        setCreatorChecked(false);
         setCode(null);
         setStatus(null);
         setQrSrc(null);
         return;
       }
-      if (!VELA_REFERRAL_API_URL) {
-        setCodeError("Referral API URL is not configured yet.");
-        return;
-      }
       setCodeError(null);
+      setCreatorChecked(false);
       try {
         const token = await getFirebaseIdToken();
         if (!token) return;
+
+        // Check if this signed-in user is an active Creator Partner first.
+        try {
+          const partnerRes = await fetch("/api/partners/me", {
+            method: "GET",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (partnerRes.ok) {
+            const partnerData = (await partnerRes.json()) as {
+              creator?: CreatorHubProfile | null;
+            };
+            if (!cancelled && partnerData.creator) {
+              setCreatorProfile(partnerData.creator);
+              setCreatorChecked(true);
+              return;
+            }
+          }
+        } catch {
+          // Fall through to standard referral card if partner check fails.
+        }
+
+        if (!cancelled) {
+          setCreatorProfile(null);
+          setCreatorChecked(true);
+        }
+
+        if (!VELA_REFERRAL_API_URL) {
+          if (!cancelled) {
+            setCodeError("Referral API URL is not configured yet.");
+          }
+          return;
+        }
+
         const apiBase = VELA_REFERRAL_API_URL.replace(/\/+$/, "");
         const [codeRes, statusRes] = await Promise.all([
           fetch(`${apiBase}/code`, {
@@ -98,13 +134,14 @@ export function ReferCardClient() {
         }
       } catch (err) {
         if (!cancelled) {
+          setCreatorChecked(true);
           setCodeError(
             err instanceof Error ? err.message : "Could not load your code."
           );
         }
       }
     }
-    void loadCode();
+    void loadAccount();
     return () => {
       cancelled = true;
     };
@@ -251,7 +288,13 @@ export function ReferCardClient() {
         </p>
       ) : null}
 
-      {code ? (
+      {!creatorChecked ? (
+        <div className="rounded-[18px] border border-warmLine bg-parchment/50 p-8 font-sans text-sm text-inkMid">
+          Loading…
+        </div>
+      ) : creatorProfile ? (
+        <CreatorHubCard creator={creatorProfile} />
+      ) : code ? (
         <div
           className="rounded-[22px] border-2 border-gold bg-night p-6 md:p-8 text-cream shadow-[0_12px_32px_rgba(26,37,64,0.28)] space-y-6"
           data-testid="refer-crew-card"
