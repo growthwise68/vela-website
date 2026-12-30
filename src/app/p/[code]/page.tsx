@@ -2,21 +2,48 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
-import { findCreatorByCode } from "@/lib/pay/creators";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import {
+  findCreatorByCode,
+  normalizeCreatorCode,
+  type CreatorProfile,
+} from "@/lib/pay/creators";
 import { FOUNDING_CLOSES, isFoundingCrewActive } from "@/lib/foundingCrew";
 import { pricingCopy } from "@/lib/pricing";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 type PartnerPageProps = {
   params: Promise<{ code: string }>;
 };
 
+async function resolveCreator(rawCode: string): Promise<CreatorProfile | null> {
+  const normalized = normalizeCreatorCode(rawCode);
+  if (normalized) {
+    const supabase = getSupabaseAdmin();
+    if (supabase) {
+      const { data } = await supabase
+        .from("creators")
+        .select("code, display_name")
+        .eq("code", normalized)
+        .eq("active", true)
+        .maybeSingle();
+      if (data) {
+        return {
+          code: data.code,
+          displayName: data.display_name,
+        };
+      }
+    }
+  }
+  return findCreatorByCode(rawCode);
+}
+
 export async function generateMetadata({
   params,
 }: PartnerPageProps): Promise<Metadata> {
   const { code: rawCode } = await params;
-  const creator = findCreatorByCode(rawCode);
+  const creator = await resolveCreator(rawCode);
   return {
     title: creator
       ? `${creator.displayName} × VÉLA — 30-Day Free Trial`
@@ -38,7 +65,7 @@ function PartnerCheckoutFallback() {
 
 export default async function CreatorPartnerPage({ params }: PartnerPageProps) {
   const { code: rawCode } = await params;
-  const creator = findCreatorByCode(rawCode);
+  const creator = await resolveCreator(rawCode);
   const foundingActive = isFoundingCrewActive();
 
   return (
