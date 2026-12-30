@@ -9,7 +9,7 @@ import "swiper/css/pagination";
 import { organization, getMobileApplication } from "@/lib/structured-data";
 import { FOUNDING_CLOSES } from "@/lib/foundingCrew";
 import { FullBleed } from "@/components/FullBleed";
-import { CtaButton } from "@/components/ui/CtaButton";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { PhoneFrame } from "@/components/home/PhoneFrame";
 import { HeroPhone } from "@/components/home/HeroPhone";
 import { CircadianShiftDemo } from "@/components/home/CircadianShiftDemo";
@@ -194,15 +194,9 @@ export default function HomePageClient({ foundingActive }: { foundingActive: boo
               <p className="font-sans text-xl md:text-2xl font-light text-inkMid mx-auto md:mx-0 max-w-[640px] mb-8 leading-relaxed">
                 It turns your roster into a plan for rest and recovery, empowering you to show up ready for every duty, layover, and day off.
               </p>
-              <Link
-                id="download"
-                href="/subscribe"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-gold px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-yellow-600"
-              >
-                <span className="leading-none">Subscribe now</span>
-              </Link>
+              <StoreBadges id="download" className="justify-center md:justify-start" />
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mt-4">
-                14-day free trial
+                Try 1 full trip free — no card needed.
               </p>
             </div>
 
@@ -489,9 +483,9 @@ export default function HomePageClient({ foundingActive }: { foundingActive: boo
           <p className="font-sans text-xl md:text-2xl text-cream/80 max-w-2xl mx-auto mb-10 leading-relaxed">
             Stop reacting. Start preparing. Use your layovers. Show up for your life outside the aircraft.
           </p>
-          <CtaButton href="/subscribe">Subscribe Now</CtaButton>
+          <StoreBadges className="justify-center" />
           <p className="font-mono text-xs uppercase tracking-[0.15em] text-cream/60 mt-4">
-            Start with a 14-day free trial — cancel anytime.
+            Try 1 full trip free — no card needed.
           </p>
         </div>
       </FullBleed>
