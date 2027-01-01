@@ -105,4 +105,56 @@ describe("PricingStarterCard two-lane behavior", () => {
     });
     container.remove();
   });
+
+  it("swaps Core plan pills to 30 days free when referral attribution is stored", async () => {
+    const browserWindow = new Window({ url: "https://velaforcrew.com/pricing" });
+    globalThis.window = browserWindow as unknown as typeof globalThis.window;
+    globalThis.document =
+      browserWindow.document as unknown as typeof globalThis.document;
+
+    const { writeStoredAttribution } = await import("@/lib/pay/attribution");
+    writeStoredAttribution({ ref: "K7M9P2" }, { referralPath: "/join/K7M9P2" });
+
+    const { PricingCorePlans } = await import(
+      `@/components/pricing/PricingCorePlans.tsx?ref=${Date.now()}`
+    );
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        React.createElement(PricingCorePlans, {
+          foundingActive: true,
+          plans: [
+            {
+              id: "monthly",
+              label: "Core — Monthly",
+              price: "$14.99",
+              period: "/ month",
+              pill: "14 days free",
+              features: ["Full roster integration"],
+              cta: "Start free trial",
+              style: "outline",
+              order: "order-1",
+            },
+          ],
+        })
+      );
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const pill = container.querySelector(
+      '[data-testid="pricing-plan-pill-monthly"]'
+    );
+    assert.equal(pill?.textContent?.trim(), "30 days free");
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
 });

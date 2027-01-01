@@ -1,40 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
-import {
-  ATTRIBUTION_UPDATED_EVENT,
-  captureAttributionFromLocation,
-  readStoredAttribution,
-  readStoredReferralPath,
-  resolveReferralLaneTarget,
-} from "@/lib/pay/attribution";
-import type { PayAttribution } from "@/lib/pay/config";
+import { useReferralLane } from "@/components/referral/useReferralLane";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 
 export function PricingStarterCard() {
-  const [storedLane, setStoredLane] = useState<{
-    attribution: PayAttribution;
-    referralPath?: string;
-  }>({ attribution: {} });
-
-  useEffect(() => {
-    setStoredLane({
-      attribution: captureAttributionFromLocation(),
-      referralPath: readStoredReferralPath(),
-    });
-    const syncFromStorage = () => {
-      setStoredLane({
-        attribution: readStoredAttribution(),
-        referralPath: readStoredReferralPath(),
-      });
-    };
-    window.addEventListener(ATTRIBUTION_UPDATED_EVENT, syncFromStorage);
-    return () =>
-      window.removeEventListener(ATTRIBUTION_UPDATED_EVENT, syncFromStorage);
-  }, []);
-
-  const lane = resolveReferralLaneTarget("/pricing", storedLane);
+  const lane = useReferralLane("/pricing");
 
   if (lane.active) {
     return (

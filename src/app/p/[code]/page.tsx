@@ -47,8 +47,8 @@ export async function generateMetadata({
   const creator = await resolveCreator(rawCode);
   return {
     title: creator
-      ? `${creator.displayName} × VÉLA — 30-Day Free Trial`
-      : "30-Day Free Trial — VÉLA Core",
+      ? `${creator.displayName} — 30-Day Free Trial`
+      : "30-Day Free Trial",
     description: creator
       ? `Start with a web-exclusive 30-day free trial of VÉLA Core via ${creator.displayName}.`
       : "Start with a 30-day free trial of VÉLA Core built around your cabin crew roster.",

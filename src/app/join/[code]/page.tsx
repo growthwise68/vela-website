@@ -5,7 +5,7 @@ import { JoinReferralClient } from "@/components/referral/JoinReferralClient";
 import { normalizeReferralCode } from "@/lib/referral/code";
 
 export const metadata: Metadata = {
-  title: "30-Day Crew Trial — VÉLA",
+  title: "30-Day Crew Trial",
   description:
     "Your crewmate shared VÉLA with you. Start with a 30-day free trial built around your long-haul roster.",
   robots: { index: false, follow: false },
