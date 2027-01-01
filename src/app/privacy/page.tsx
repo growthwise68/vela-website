@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         Privacy policy
       </h1>
       <p className="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-inkFaint mb-8">
-        Version 2.2 — 28 October 2026
+        Version 2.3 — 1 January 2027
       </p>
 
       <h2 id="who-we-are">Who we are</h2>
@@ -89,6 +89,15 @@ export default function PrivacyPage() {
         <li>
           <strong>Preferences and settings</strong> — sleep timing preferences, notification
           settings, and planning configuration you choose within the app.
+        </li>
+        <li>
+          <strong>Optional energy check-ins</strong> — if you opt in, you can record quick
+          energy check-ins stored under your account to help improve Wellness score estimates
+          for crew and tailor your experience over time. We never attach your name, email
+          address, flight numbers, airport routes, or raw roster details to aggregate pattern
+          analysis (which uses scrambled identifiers). You can turn this on or off anytime in
+          Settings — or decline and still use the app — and everything is deleted if you
+          delete your account.
         </li>
         <li>
           <strong>Adherence feedback</strong> — the app allows you to optionally record how
@@ -147,12 +156,14 @@ export default function PrivacyPage() {
         <li>
           <strong>Usage analytics</strong> — aggregated or pseudonymous data about features
           used, session length, and error events. We use this to understand how the app and
-          website are used and to improve them. These events do not include flight numbers,
-          names, email addresses, or raw roster text. We do not build individual profiles for
-          advertising. In the app, a <strong>Data use</strong> notice explains this and offers
-          an <strong>optional research toggle</strong> (&ldquo;Help improve future
-          guidance&rdquo;) that is <strong>off unless you turn it on</strong>. App analytics
-          are stored in Supabase; website analytics are provided by Vercel Analytics.
+          website are used and to improve them. Aggregate pattern analysis uses scrambled
+          identifiers and never includes names, email addresses, flight numbers, airport
+          routes, or raw roster details. We do not build individual profiles for advertising.
+          In the app, a <strong>Data use</strong> notice explains this and offers an{" "}
+          <strong>optional toggle</strong> (&ldquo;Allow energy check-ins &amp; app
+          improvement data&rdquo;) that you can change anytime in Settings — or decline and
+          still use the app. App analytics are stored in Supabase; website analytics are
+          provided by Vercel Analytics.
         </li>
         <li>
           <strong>Crash and performance reports</strong> — technical diagnostics that help us
@@ -193,6 +204,10 @@ export default function PrivacyPage() {
         <li>
           To sell and manage subscriptions, unlock the features you paid for, restore purchases,
           and handle billing support.
+        </li>
+        <li>
+          To improve Wellness score estimates and future personal tailoring using optional
+          energy check-ins (only when enabled).
         </li>
         <li>To improve the app using aggregated usage insights.</li>
         <li>To send service-related notifications if you opt in.</li>
@@ -358,9 +373,10 @@ export default function PrivacyPage() {
           your receipt.
         </li>
         <li>
-          <strong>Research data</strong> — the optional &ldquo;Help improve future
-          guidance&rdquo; toggle in the app&rsquo;s Data use notice is off unless you turn it
-          on, and you can turn it off again at any time.
+          <strong>Energy check-ins &amp; app improvement data</strong> — the optional
+          &ldquo;Allow energy check-ins &amp; app improvement data&rdquo; toggle can be turned
+          on or off at any time in Settings. You can decline and still use the app, and
+          deleting your account deletes all associated check-in and account data.
         </li>
         <li>
           <strong>Access and correction</strong> — you can update your account details and
@@ -417,7 +433,7 @@ export default function PrivacyPage() {
       </p>
 
       <p className="mt-8 font-mono text-xs uppercase tracking-[0.15em] text-inkFaint">
-        Version 2.2 — 28 October 2026
+        Version 2.3 — 1 January 2027
       </p>
           </article>
         </div>
