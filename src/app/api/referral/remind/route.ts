@@ -5,9 +5,47 @@ import {
   referralRemindIpLimiter,
 } from "@/lib/rate-limit";
 import { buildJoinUrl, normalizeReferralCode } from "@/lib/referral/code";
+import {
+  findCreatorByCode,
+  normalizeCreatorCode,
+  type CreatorProfile,
+} from "@/lib/pay/creators";
+import { buildCreatorShareUrl } from "@/lib/pay/creator-partner";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BODY_BYTES = 4096;
+
+async function resolveActiveCreatorForRemind(
+  code: string
+): Promise<{ ok: true; creator: CreatorProfile | null } | { ok: false; status: 502 }> {
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("creators")
+        .select("code, display_name")
+        .eq("code", code)
+        .eq("active", true)
+        .maybeSingle();
+      if (error) {
+        return { ok: false, status: 502 };
+      }
+      if (data) {
+        return {
+          ok: true,
+          creator: {
+            code: data.code,
+            displayName: data.display_name,
+          },
+        };
+      }
+    } catch {
+      return { ok: false, status: 502 };
+    }
+  }
+  return { ok: true, creator: findCreatorByCode(code) };
+}
 
 function getAllowedProductionOrigins(): Set<string> {
   const allowed = new Set<string>(["https://velaforcrew.com"]);
@@ -53,6 +91,83 @@ export async function POST(req: NextRequest) {
 
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const kind = body.kind === "creator" ? "creator" : "crew";
+
+  if (kind === "creator") {
+    const creatorCode = normalizeCreatorCode(body.code);
+    if (!EMAIL_RE.test(email) || !creatorCode || creatorCode.length > 32) {
+      return NextResponse.json(
+        { error: "invalid_email_or_code" },
+        { status: 400 }
+      );
+    }
+
+    const ip = getClientIp(req);
+    const now = Date.now();
+    if (
+      referralRemindIpLimiter.isLimited(ip, now) ||
+      referralRemindEmailLimiter.isLimited(email, now)
+    ) {
+      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+    }
+
+    const resendApiKey = process.env.RESEND_API_KEY?.trim();
+    const fromEmail =
+      process.env.REFERRAL_FROM_EMAIL?.trim() || "VÉLA <founder@velaforcrew.com>";
+    if (!resendApiKey) {
+      return NextResponse.json(
+        { error: "email_unconfigured" },
+        { status: 503 }
+      );
+    }
+
+    const resolved = await resolveActiveCreatorForRemind(creatorCode);
+    if (!resolved.ok) {
+      return NextResponse.json(
+        { error: "code_validation_failed" },
+        { status: resolved.status }
+      );
+    }
+    const creator = resolved.creator;
+    if (!creator) {
+      return NextResponse.json(
+        { error: "invalid_email_or_code" },
+        { status: 400 }
+      );
+    }
+
+    const sendNow = Date.now();
+    if (
+      referralRemindIpLimiter.isLimited(ip, sendNow) ||
+      referralRemindEmailLimiter.isLimited(email, sendNow)
+    ) {
+      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+    }
+    referralRemindIpLimiter.record(ip, sendNow);
+    referralRemindEmailLimiter.record(email, sendNow);
+
+    const partnerUrl = buildCreatorShareUrl(creator.code);
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [email],
+        subject: `Your 30-day VÉLA trial with ${creator.displayName} (Code ${creator.code})`,
+        text: `Here is your 30-day free trial link for VÉLA via ${creator.displayName}:\n\n${partnerUrl}\n\nYour partner code (${creator.code}) is already applied.\n\n— VÉLA (Built by crew, for crew)`,
+      }),
+    });
+
+    if (!res.ok) {
+      return NextResponse.json({ error: "email_send_failed" }, { status: 502 });
+    }
+
+    return NextResponse.json({ ok: true });
+  }
+
   const code = normalizeReferralCode(body.code);
 
   if (!EMAIL_RE.test(email) || !code) {

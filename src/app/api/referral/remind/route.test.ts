@@ -168,4 +168,62 @@ describe("POST /api/referral/remind", () => {
     );
     assert.equal(fourthSameIp.status, 429);
   });
+
+  it("sends creator partner reminder via Resend without VELA_REFERRAL_API_URL", async () => {
+    delete process.env.VELA_REFERRAL_API_URL;
+    let sentPayload: { subject?: string; text?: string } | null = null;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      assert.equal(String(input), RESEND_URL);
+      sentPayload = JSON.parse(String(init?.body ?? "{}")) as {
+        subject?: string;
+        text?: string;
+      };
+      return new Response(JSON.stringify({ id: "email-creator-1" }), {
+        status: 200,
+      });
+    }) as typeof fetch;
+
+    const res = await POST(
+      makeReq({
+        email: "crew@example.com",
+        code: "FOUNDINGEXAMPLE",
+        kind: "creator",
+      })
+    );
+    assert.equal(res.status, 200);
+    assert.ok(sentPayload);
+    assert.match(
+      (sentPayload as { text?: string }).text ?? "",
+      /https:\/\/velaforcrew\.com\/p\/foundingexample/
+    );
+  });
+
+  it("returns 400 without calling Resend or burning quota for unknown creator code", async () => {
+    delete process.env.VELA_REFERRAL_API_URL;
+    let resendCalled = false;
+    globalThis.fetch = (async () => {
+      resendCalled = true;
+      return new Response(JSON.stringify({ id: "email-ok" }), { status: 200 });
+    }) as typeof fetch;
+
+    const badRes = await POST(
+      makeReq({
+        email: "crew@example.com",
+        code: "UNKNOWNPARTNER",
+        kind: "creator",
+      })
+    );
+    assert.equal(badRes.status, 400);
+    assert.equal(resendCalled, false);
+
+    const retryRes = await POST(
+      makeReq({
+        email: "crew@example.com",
+        code: "FOUNDINGEXAMPLE",
+        kind: "creator",
+      })
+    );
+    assert.equal(retryRes.status, 200);
+    assert.equal(resendCalled, true);
+  });
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FullBleed } from "@/components/FullBleed";
 import { PayCheckoutClient } from "@/components/pay/PayCheckoutClient";
+import { TrialLinkReminderCard } from "@/components/referral/TrialLinkReminderCard";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
   findCreatorByCode,
@@ -46,8 +47,8 @@ export async function generateMetadata({
   const creator = await resolveCreator(rawCode);
   return {
     title: creator
-      ? `${creator.displayName} × VÉLA — 30-Day Free Trial`
-      : "30-Day Free Trial — VÉLA Core",
+      ? `${creator.displayName} — 30-Day Free Trial`
+      : "30-Day Free Trial",
     description: creator
       ? `Start with a web-exclusive 30-day free trial of VÉLA Core via ${creator.displayName}.`
       : "Start with a 30-day free trial of VÉLA Core built around your cabin crew roster.",
@@ -176,12 +177,19 @@ export default async function CreatorPartnerPage({ params }: PartnerPageProps) {
 
       <FullBleed className="bg-cream pb-16 md:pb-24">
         <div className="max-w-2xl mx-auto px-6 md:px-8">
-          <Suspense fallback={<PartnerCheckoutFallback />}>
-            <PayCheckoutClient
-              initialReferralCode={creator?.code}
-              showReferralCodeInput={!creator}
-            />
-          </Suspense>
+          <div id="checkout">
+            <Suspense fallback={<PartnerCheckoutFallback />}>
+              <PayCheckoutClient
+                initialReferralCode={creator?.code}
+                showReferralCodeInput={!creator}
+              />
+            </Suspense>
+          </div>
+          {creator ? (
+            <div className="mt-8">
+              <TrialLinkReminderCard code={creator.code} kind="creator" />
+            </div>
+          ) : null}
         </div>
       </FullBleed>
     </div>

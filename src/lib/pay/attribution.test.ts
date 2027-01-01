@@ -9,6 +9,9 @@ import {
   attributionToQuery,
   attributionToWaitlistColumns,
   readStoredAttribution,
+  readStoredReferralPath,
+  resolveReferralLaneTarget,
+  writeStoredAttribution,
 } from "./attribution";
 
 describe("pay attribution", () => {
@@ -158,5 +161,78 @@ describe("sessionStorage attribution persistence", () => {
       JSON.stringify({ ref: "K7M9P2" })
     );
     assert.deepEqual(readStoredAttribution(), { ref: "K7M9P2" });
+  });
+});
+
+describe("resolveReferralLaneTarget & referralPath persistence", () => {
+  const originalWindow = globalThis.window;
+
+  afterEach(() => {
+    globalThis.window = originalWindow;
+  });
+
+  function setBrowserUrl(url: string) {
+    const win = new Window({ url });
+    globalThis.window = win as unknown as typeof globalThis.window;
+    return win;
+  }
+
+  it("keeps organic and UTM-only visitors on Lane 1 store download links", () => {
+    assert.deepEqual(resolveReferralLaneTarget("/", {}), {
+      active: false,
+      href: "/#download",
+    });
+    assert.deepEqual(
+      resolveReferralLaneTarget("/how-vela-works", {
+        attribution: { utm_source: "instagram" },
+      }),
+      { active: false, href: "/#download" }
+    );
+    assert.deepEqual(resolveReferralLaneTarget("/pricing", {}), {
+      active: false,
+      href: "#download",
+    });
+  });
+
+  it("keeps visitors on /join/[code] and /p/[code] anchored to #checkout", () => {
+    assert.deepEqual(resolveReferralLaneTarget("/join/K7M9P2", {}), {
+      active: true,
+      href: "#checkout",
+      code: "K7M9P2",
+    });
+    assert.deepEqual(resolveReferralLaneTarget("/p/captainalex", {}), {
+      active: true,
+      href: "#checkout",
+      code: "CAPTAINALEX",
+    });
+  });
+
+  it("routes stored crew referrals back to /join/[code] across site pages", () => {
+    assert.deepEqual(
+      resolveReferralLaneTarget("/how-vela-works", {
+        attribution: { ref: "K7M9P2" },
+      }),
+      { active: true, href: "/join/K7M9P2", code: "K7M9P2" }
+    );
+    assert.deepEqual(
+      resolveReferralLaneTarget("/pricing", {
+        attribution: { ref: "K7M9P2" },
+      }),
+      { active: true, href: "/join/K7M9P2", code: "K7M9P2" }
+    );
+  });
+
+  it("preserves creator referralPath across untagged navigation", () => {
+    setBrowserUrl("https://velaforcrew.com/p/alex26");
+    writeStoredAttribution({ ref: "ALEX26" }, { referralPath: "/p/alex26" });
+
+    const attribution = captureAttributionFromLocation("");
+    const referralPath = readStoredReferralPath();
+
+    assert.equal(referralPath, "/p/alex26");
+    assert.deepEqual(
+      resolveReferralLaneTarget("/pricing", { attribution, referralPath }),
+      { active: true, href: "/p/alex26", code: "ALEX26" }
+    );
   });
 });
