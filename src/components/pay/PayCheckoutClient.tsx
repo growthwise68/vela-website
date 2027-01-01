@@ -73,7 +73,13 @@ export function PayCheckoutClient({
   useEffect(() => {
     const code = initialReferralCode?.trim();
     if (!code) return;
-    writeStoredAttribution({ ...persistedAttribution, ref: code });
+    writeStoredAttribution(
+      { ...persistedAttribution, ref: code },
+      {
+        referralPath:
+          typeof window !== "undefined" ? window.location.pathname : undefined,
+      }
+    );
   }, [initialReferralCode, persistedAttribution]);
 
   const activeCreator = useMemo(() => {
@@ -250,7 +256,7 @@ export function PayCheckoutClient({
     try {
       const signedInUser = await providerFn();
       if (signedInUser) {
-        await completePostSignIn(signedInUser, false);
+        await completePostSignIn(signedInUser, signedInUser.isNewUser ?? true);
       }
     } catch (err) {
       setAuthError(friendlyAuthErrorMessage(err));

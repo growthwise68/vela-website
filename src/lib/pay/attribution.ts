@@ -3,6 +3,8 @@ import {
   WAITLIST_ATTRIBUTION_PARAM_KEYS,
   type PayAttribution,
 } from "./config";
+import { normalizeReferralCode } from "@/lib/referral/code";
+import { findCreatorByCode, normalizeCreatorCode } from "@/lib/pay/creators";
 
 export type SearchParamsLike =
   | URLSearchParams
@@ -68,17 +70,28 @@ export function pickAttributionFromJsonBody(
 }
 
 export const ATTRIBUTION_STORAGE_KEY = "vela_attribution_v1";
+export const ATTRIBUTION_UPDATED_EVENT = "vela:attribution-updated";
 export const ATTRIBUTION_TTL_DAYS = 30;
 export const ATTRIBUTION_TTL_MS = ATTRIBUTION_TTL_DAYS * 24 * 60 * 60 * 1000;
+
+const REFERRAL_RETURN_PATH_RE = /^\/(join|p)\/[A-Za-z0-9_-]+$/;
+
+export function isValidReferralReturnPath(value: unknown): value is string {
+  return (
+    typeof value === "string" && REFERRAL_RETURN_PATH_RE.test(value.trim())
+  );
+}
 
 type StoredAttributionEnvelope = {
   attribution: PayAttribution;
   expiresAt: number;
+  referralPath?: string;
 };
 
 function parseStoredAttribution(raw: string): {
   value: PayAttribution;
   expired: boolean;
+  referralPath?: string;
 } {
   const parsed: unknown = JSON.parse(raw);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -97,11 +110,15 @@ function parseStoredAttribution(raw: string): {
     ) {
       return { value: {}, expired: false };
     }
+    const referralPath = isValidReferralReturnPath(record.referralPath)
+      ? record.referralPath.trim()
+      : undefined;
     return {
       value: pickAttributionFromJsonBody(
         record.attribution as Record<string, unknown>
       ),
       expired: false,
+      ...(referralPath ? { referralPath } : {}),
     };
   }
   // Backward compatibility for legacy un-enveloped sessionStorage values.
@@ -155,7 +172,45 @@ export function readStoredAttribution(): PayAttribution {
   return {};
 }
 
-export function writeStoredAttribution(attribution: PayAttribution): void {
+export function readStoredReferralPath(): string | undefined {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+  const stores: Storage[] = [];
+  try {
+    stores.push(window.localStorage);
+  } catch {
+    // localStorage may be blocked in restricted contexts.
+  }
+  try {
+    stores.push(window.sessionStorage);
+  } catch {
+    // sessionStorage may be blocked in restricted contexts.
+  }
+
+  for (const store of stores) {
+    try {
+      const raw = store.getItem(ATTRIBUTION_STORAGE_KEY);
+      if (!raw) continue;
+      const { referralPath, expired } = parseStoredAttribution(raw);
+      if (expired) {
+        for (const s of stores) clearStorageKey(s);
+        return undefined;
+      }
+      if (referralPath) {
+        return referralPath;
+      }
+    } catch {
+      // Ignore malformed JSON or storage errors and check next store.
+    }
+  }
+  return undefined;
+}
+
+export function writeStoredAttribution(
+  attribution: PayAttribution,
+  options?: { referralPath?: string }
+): void {
   if (typeof window === "undefined" || !hasAttribution(attribution)) {
     return;
   }
@@ -164,23 +219,86 @@ export function writeStoredAttribution(attribution: PayAttribution): void {
   );
   if (!hasAttribution(clean)) return;
 
+  const prevAttribution = readStoredAttribution();
+  const prevReferralPath = readStoredReferralPath();
+  const referralPath = isValidReferralReturnPath(options?.referralPath)
+    ? options.referralPath.trim()
+    : clean.ref && clean.ref === prevAttribution.ref
+      ? prevReferralPath
+      : undefined;
+
+  const changed =
+    referralPath !== prevReferralPath ||
+    ATTRIBUTION_PARAM_KEYS.some((key) => clean[key] !== prevAttribution[key]);
+
   const envelope: StoredAttributionEnvelope = {
     attribution: clean,
     expiresAt: Date.now() + ATTRIBUTION_TTL_MS,
+    ...(referralPath ? { referralPath } : {}),
   };
   const serialized = JSON.stringify(envelope);
 
+  let wrote = false;
   try {
     window.localStorage.setItem(ATTRIBUTION_STORAGE_KEY, serialized);
-    return;
+    wrote = true;
   } catch {
     // Fall back to sessionStorage if localStorage is unavailable or full.
   }
-  try {
-    window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, serialized);
-  } catch {
-    // Ignore storage errors (e.g., private browsing / disabled storage).
+  if (!wrote) {
+    try {
+      window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, serialized);
+      wrote = true;
+    } catch {
+      // Ignore storage errors (e.g., private browsing / disabled storage).
+    }
   }
+  if (wrote && changed) {
+    try {
+      window.dispatchEvent(new Event(ATTRIBUTION_UPDATED_EVENT));
+    } catch {
+      // Ignore dispatch errors in restricted environments.
+    }
+  }
+}
+
+export type ReferralLaneTarget = {
+  active: boolean;
+  href: string;
+  code?: string;
+};
+
+export function resolveReferralLaneTarget(
+  pathname: string | null | undefined,
+  stored: { attribution?: PayAttribution; referralPath?: string } = {}
+): ReferralLaneTarget {
+  if (pathname?.startsWith("/join/")) {
+    const seg = pathname.slice("/join/".length).split("/")[0] ?? "";
+    const code = normalizeReferralCode(seg);
+    if (code) return { active: true, href: "#checkout", code };
+  }
+  if (pathname?.startsWith("/p/")) {
+    const seg = pathname.slice("/p/".length).split("/")[0] ?? "";
+    const code = normalizeCreatorCode(seg);
+    if (code && code.length <= 32) {
+      return { active: true, href: "#checkout", code };
+    }
+  }
+  const rawRef = stored.attribution?.ref?.trim();
+  if (!rawRef) {
+    return {
+      active: false,
+      href: pathname === "/pricing" ? "#download" : "/#download",
+    };
+  }
+  const returnHref = isValidReferralReturnPath(stored.referralPath)
+    ? stored.referralPath.trim()
+    : findCreatorByCode(rawRef)
+      ? `/p/${rawRef.toLowerCase()}`
+      : normalizeReferralCode(rawRef)
+        ? `/join/${normalizeReferralCode(rawRef)}`
+        : `/p/${rawRef.toLowerCase()}`;
+  return { active: true, href: returnHref, code: rawRef.toUpperCase() };
 }
 
 /**

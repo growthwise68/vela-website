@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   getAuth,
   GoogleAuthProvider,
   OAuthProvider,
@@ -16,6 +17,7 @@ import {
 export type PayFirebaseUser = {
   uid: string;
   email: string | null;
+  isNewUser?: boolean;
 };
 
 function readFirebaseConfig() {
@@ -48,9 +50,11 @@ function getFirebaseAuthInstance(): Auth | null {
   return getAuth(app);
 }
 
-function toPayUser(user: User | null): PayFirebaseUser | null {
+function toPayUser(user: User | null, isNewUser?: boolean): PayFirebaseUser | null {
   if (!user) return null;
-  return { uid: user.uid, email: user.email };
+  return isNewUser === undefined
+    ? { uid: user.uid, email: user.email }
+    : { uid: user.uid, email: user.email, isNewUser };
 }
 
 export function subscribeFirebaseUser(
@@ -69,7 +73,7 @@ export async function signInWithGoogle(): Promise<PayFirebaseUser | null> {
   if (!auth) throw new Error("Firebase Auth is not configured.");
   const provider = new GoogleAuthProvider();
   const result = await signInWithPopup(auth, provider);
-  return toPayUser(result.user);
+  return toPayUser(result.user, getAdditionalUserInfo(result)?.isNewUser ?? true);
 }
 
 export async function signInWithApple(): Promise<PayFirebaseUser | null> {
@@ -79,7 +83,7 @@ export async function signInWithApple(): Promise<PayFirebaseUser | null> {
   provider.addScope("email");
   provider.addScope("name");
   const result = await signInWithPopup(auth, provider);
-  return toPayUser(result.user);
+  return toPayUser(result.user, getAdditionalUserInfo(result)?.isNewUser ?? true);
 }
 
 export async function signInWithEmail(

@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { captureAttributionFromLocation } from "@/lib/pay/attribution";
+import {
+  ATTRIBUTION_UPDATED_EVENT,
+  captureAttributionFromLocation,
+  readStoredAttribution,
+  readStoredReferralPath,
+  resolveReferralLaneTarget,
+} from "@/lib/pay/attribution";
+import type { PayAttribution } from "@/lib/pay/config";
 import { StoreBadges } from "@/components/ui/StoreBadges";
 
 const mainNav = [
@@ -82,12 +89,29 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const isPayFlow = pathname === "/pay" || Boolean(pathname?.startsWith("/pay/")) || isSubscribeFlow;
   const isTrialFeedback = pathname === "/trial-feedback";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [storedLane, setStoredLane] = useState<{
+    attribution: PayAttribution;
+    referralPath?: string;
+  }>({ attribution: {} });
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    captureAttributionFromLocation();
+    const attribution = captureAttributionFromLocation();
+    setStoredLane({ attribution, referralPath: readStoredReferralPath() });
+    const syncFromStorage = () => {
+      setStoredLane({
+        attribution: readStoredAttribution(),
+        referralPath: readStoredReferralPath(),
+      });
+    };
+    window.addEventListener(ATTRIBUTION_UPDATED_EVENT, syncFromStorage);
+    return () =>
+      window.removeEventListener(ATTRIBUTION_UPDATED_EVENT, syncFromStorage);
   }, [pathname]);
+
+  const lane = resolveReferralLaneTarget(pathname, storedLane);
+  const headerCtaLabel = lane.active ? "Claim 30 days free" : "Try 1 trip free";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -152,20 +176,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </nav>
 
                 <Link
-                  href="/subscribe"
+                  href={lane.href}
                   className="ml-10 h-10 inline-flex items-center justify-center px-5 bg-gold text-ink font-mono font-semibold uppercase tracking-[0.18em] text-[13px] rounded-lg hover:bg-yellow-600 transition-colors"
                 >
-                  <span className="leading-none">SUBSCRIBE NOW</span>
+                  <span className="leading-none">{headerCtaLabel.toUpperCase()}</span>
                 </Link>
               </div>
 
               {/* Mobile controls */}
               <div className="flex md:hidden items-center gap-2">
                 <Link
-                  href="/subscribe"
+                  href={lane.href}
                   className="inline-flex items-center justify-center px-4 h-11 bg-gold text-ink font-semibold rounded-lg text-xs whitespace-nowrap"
                 >
-                  Subscribe now
+                  {headerCtaLabel}
                 </Link>
                 <button
                   ref={menuButtonRef}
@@ -233,11 +257,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <Link
-              href="/subscribe"
+              href={lane.href}
               onClick={closeMenu}
               className="mt-10 inline-block w-full text-center px-6 py-4 bg-gold text-ink font-semibold rounded-xl text-base hover:bg-yellow-600 transition-colors"
             >
-              Subscribe now
+              {headerCtaLabel}
             </Link>
           </nav>
         </div>

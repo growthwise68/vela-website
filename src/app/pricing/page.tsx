@@ -5,7 +5,7 @@ import { pricingCopy } from "@/lib/pricing";
 import { getMobileApplication } from "@/lib/structured-data";
 import { isFoundingCrewActive, FOUNDING_CLOSES, FOUNDING_CLOSES_SHORT } from "@/lib/foundingCrew";
 import { FullBleed } from "@/components/FullBleed";
-import { StoreBadges } from "@/components/ui/StoreBadges";
+import { PricingStarterCard } from "@/components/pricing/PricingStarterCard";
 
 // Founding Crew closes 31 January 2027 — the plan card and copy below
 // switch off on their own after that, so this needs to re-check the date
@@ -151,6 +151,7 @@ export default function PricingPage() {
       {/* PLAN CARDS */}
       <FullBleed className="bg-cream pb-16 md:pb-24">
         <div className="max-w-6xl mx-auto px-6 md:px-8">
+          <PricingStarterCard />
           <div
             className={`grid grid-cols-1 gap-5 md:gap-6 md:items-stretch ${
               foundingActive ? "md:grid-cols-3" : "md:grid-cols-2 max-w-3xl mx-auto"
@@ -247,13 +248,6 @@ export default function PricingPage() {
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="mt-10 flex flex-col items-center">
-            <p className="font-mono text-xs uppercase tracking-[0.15em] text-inkFaint mb-4">
-              Or get the app directly
-            </p>
-            <StoreBadges />
           </div>
         </div>
       </FullBleed>

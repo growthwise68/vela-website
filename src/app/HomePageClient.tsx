@@ -141,7 +141,7 @@ function GlancePhoneIcon() {
 const glanceFacts: { icon: () => React.ReactElement; label: string; value: React.ReactNode }[] = [
   { icon: GlancePlaneIcon, label: "For", value: "Long-haul cabin crew and flight attendants" },
   { icon: GlanceStarIcon, label: "Built by", value: "Cabin crew" },
-  { icon: GlanceCalendarIcon, label: "You add", value: "Date + flight number" },
+  { icon: GlanceCalendarIcon, label: "You add", value: "1-tap calendar sync or flight no." },
   { icon: GlanceRouteIcon, label: "It follows", value: "Your whole roster" },
   { icon: GlanceMoonIcon, label: "It plans", value: "Sleep · light · caffeine · meals" },
   {
@@ -527,14 +527,14 @@ export default function HomePageClient({ foundingActive }: { foundingActive: boo
                 { "@type": "Question", name: "What is VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is the rest and recovery app for long-haul cabin crew and flight attendants. It reads your roster and plans your sleep, light, caffeine and meals across every duty, layover and day off, so you stop starting every trip already exhausted." } },
                 { "@type": "Question", name: "Who is VÉLA for?", acceptedAnswer: { "@type": "Answer", text: "Crew at any airline whose rosters cross time zones, with early reports, night sectors and back-to-back trips. It's built around how crew actually work, not a single holiday flight." } },
                 { "@type": "Question", name: "How is VÉLA different from a jet lag app?", acceptedAnswer: { "@type": "Answer", text: "Jet lag apps plan one trip and assume you recover afterwards. Crew rarely do: the next trip starts before your body clock has caught up. VÉLA follows your body clock across your whole roster, including days off, so each plan starts from where your body actually is." } },
-                { "@type": "Question", name: "How does VÉLA get my roster?", acceptedAnswer: { "@type": "Answer", text: "You add each duty by entering the date and flight number. VÉLA looks up the departure and arrival times and airports automatically, so there's no need to upload your full roster." } },
+                { "@type": "Question", name: "How does VÉLA get my roster?", acceptedAnswer: { "@type": "Answer", text: "Sync your roster in one tap from your phone's calendar (or import an .ics calendar file), or enter a date and flight number and VÉLA looks up the departure and arrival times and airports automatically." } },
                 { "@type": "Question", name: "Does it work with my airline?", acceptedAnswer: { "@type": "Answer", text: "Yes, if your airline uses public flight numbers. VÉLA works with any airline's flights, so it isn't limited to one carrier." } },
                 { "@type": "Question", name: "Is VÉLA based on science?", acceptedAnswer: { "@type": "Answer", text: "Yes. VÉLA is built on the Three Process Model of alertness from sleep science, with body-clock adjustment rates from CDC jet lag guidance, and shaped by what crew told us about their own experience. Read how VÉLA works." } },
                 { "@type": "Question", name: "Is VÉLA medical advice?", acceptedAnswer: { "@type": "Answer", text: "No. VÉLA gives personal planning insights based on your roster. It isn't medical advice and doesn't replace your airline's fatigue-management requirements." } },
                 { "@type": "Question", name: "Can my airline see my data?", acceptedAnswer: { "@type": "Answer", text: "No. VÉLA is independent and not affiliated with any airline. You only enter dates and flight numbers, and your data stays private to your account." } },
                 { "@type": "Question", name: "Why is flying east harder than flying west?", acceptedAnswer: { "@type": "Answer", text: "Your body clock naturally runs slightly longer than 24 hours, so it finds it easier to stay up later (flying west) than to go to sleep earlier (flying east). Eastbound trips ask your body to shift in the direction it resists most." } },
                 { "@type": "Question", name: "How much does VÉLA cost?", acceptedAnswer: { "@type": "Answer", text: costAnswer } },
-                { "@type": "Question", name: "Where can I download VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is available now on the App Store for iPhone and on Google Play for Android. Every plan starts with a 14-day free trial." } },
+                { "@type": "Question", name: "Where can I download VÉLA?", acceptedAnswer: { "@type": "Answer", text: "VÉLA is available now on the App Store for iPhone and on Google Play for Android. Download free to try 1 full trip with no card needed, or start a 14-day free trial of VÉLA Core for your full monthly roster." } },
               ],
             }),
           }}
@@ -559,7 +559,7 @@ export default function HomePageClient({ foundingActive }: { foundingActive: boo
               },
               {
                 q: "How does VÉLA get my roster?",
-                a: <>You add each duty by entering the date and flight number. VÉLA looks up the departure and arrival times and airports automatically, so there&rsquo;s no need to upload your full roster.</>,
+                a: <>Sync your roster in one tap from your phone&rsquo;s calendar (or import an .ics calendar file), or enter a date and flight number and VÉLA looks up the departure and arrival times and airports automatically.</>,
               },
               {
                 q: "Does it work with my airline?",
@@ -591,7 +591,7 @@ export default function HomePageClient({ foundingActive }: { foundingActive: boo
               },
               {
                 q: "Where can I download VÉLA?",
-                a: <>VÉLA is available now on the App Store for iPhone and on Google Play for Android. Every plan starts with a 14-day free trial.</>,
+                a: <>VÉLA is available now on the App Store for iPhone and on Google Play for Android. Download free to try 1 full trip with no card needed, or start a 14-day free trial of VÉLA Core for your full monthly roster.</>,
               },
             ].map(({ q, a }) => (
               <details
